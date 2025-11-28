@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -39,70 +40,138 @@ export function Navbar() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 md:h-20 items-center justify-between">
           {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center space-x-2 text-xl md:text-2xl font-bold text-[var(--bhamasha-primary)] hover:text-[var(--bhamasha-primary-dark)] transition-colors"
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
           >
-            <span>Bhamasha Trust</span>
-          </Link>
+            <Link
+              href="/"
+              className="flex items-center space-x-2 text-xl md:text-2xl font-bold text-[var(--bhamasha-primary-vibrant)] hover:text-[var(--bhamasha-primary-deep)] transition-colors"
+            >
+              <span>Bhamasha Trust</span>
+            </Link>
+          </motion.div>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6 lg:gap-8">
             {navLinks.map((link) => (
-              <Link
+              <motion.div
                 key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors"
+                whileHover={{ y: -1 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
               >
-                {link.label}
-              </Link>
+                <Link
+                  href={link.href}
+                  className="relative text-sm font-medium text-foreground/80 hover:text-foreground transition-colors group"
+                >
+                  {link.label}
+                  <motion.div
+                    className="absolute bottom-0 left-0 h-0.5 bg-[var(--bhamasha-primary-vibrant)]"
+                    initial={{ width: 0 }}
+                    whileHover={{ width: "100%" }}
+                    transition={{ duration: 0.4, ease: "easeInOut" }}
+                  />
+                </Link>
+              </motion.div>
             ))}
-            <Button
-              asChild
-              className="bg-[var(--bhamasha-primary)] hover:bg-[var(--bhamasha-primary-dark)] text-white"
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
             >
-              <Link href="/contact">Partner in CSR</Link>
-            </Button>
+              <Button
+                asChild
+                className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white shadow-lg"
+              >
+                <Link href="/contact">Partner in CSR</Link>
+              </Button>
+            </motion.div>
           </div>
 
           {/* Mobile Menu Button */}
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon">
-                <Menu className="h-6 w-6" />
-                <span className="sr-only">Open menu</span>
-              </Button>
+              <motion.div
+                whileTap={{ scale: 0.9 }}
+              >
+                <Button variant="ghost" size="icon">
+                  <AnimatePresence mode="wait">
+                    {isMobileMenuOpen ? (
+                      <motion.div
+                        key="close"
+                        initial={{ rotate: -45, opacity: 0 }}
+                        animate={{ rotate: 0, opacity: 1 }}
+                        exit={{ rotate: 45, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: "easeInOut" }}
+                      >
+                        <X className="h-6 w-6" />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="menu"
+                        initial={{ rotate: 45, opacity: 0 }}
+                        animate={{ rotate: 0, opacity: 1 }}
+                        exit={{ rotate: -45, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: "easeInOut" }}
+                      >
+                        <Menu className="h-6 w-6" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <span className="sr-only">Open menu</span>
+                </Button>
+              </motion.div>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-              <div className="flex flex-col gap-6 mt-8">
+              <motion.div
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                className="flex flex-col gap-6 mt-8"
+              >
                 <Link
                   href="/"
-                  className="text-2xl font-bold text-[var(--bhamasha-primary)]"
+                  className="text-2xl font-bold text-[var(--bhamasha-primary-vibrant)]"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Bhamasha Trust
                 </Link>
                 <nav className="flex flex-col gap-4">
-                  {navLinks.map((link) => (
-                    <Link
+                  {navLinks.map((link, index) => (
+                    <motion.div
                       key={link.href}
-                      href={link.href}
-                      className="text-lg font-medium text-foreground hover:text-[var(--bhamasha-primary)] transition-colors"
-                      onClick={() => setIsMobileMenuOpen(false)}
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.15, duration: 0.4, ease: "easeInOut" }}
                     >
-                      {link.label}
-                    </Link>
+                      <Link
+                        href={link.href}
+                        className="text-lg font-medium text-foreground hover:text-[var(--bhamasha-primary-vibrant)] transition-colors"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    </motion.div>
                   ))}
                 </nav>
-                <Button
-                  asChild
-                  className="bg-[var(--bhamasha-primary)] hover:bg-[var(--bhamasha-primary-dark)] text-white w-full"
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6, duration: 0.4, ease: "easeInOut" }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                 >
-                  <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>
-                    Partner in CSR
-                  </Link>
-                </Button>
-              </div>
+                  <Button
+                    asChild
+                    className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white w-full shadow-lg"
+                  >
+                    <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>
+                      Partner in CSR
+                    </Link>
+                  </Button>
+                </motion.div>
+              </motion.div>
             </SheetContent>
           </Sheet>
         </div>

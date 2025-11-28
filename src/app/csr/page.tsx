@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Section } from "@/components/sections/section";
 import { SectionHeader } from "@/components/sections/section-header";
 import { CTABand } from "@/components/sections/cta-band";
+import { ScrollReveal } from "@/components/animations/scroll-reveal";
+import { StaggerContainer } from "@/components/animations/stagger-container";
+import { motion } from "framer-motion";
 import {
   Building2,
   TrendingUp,
@@ -19,37 +24,75 @@ export default function CSRPage() {
     <>
       {/* Hero Section */}
       <Section variant="primary" className="pt-8 md:pt-12">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold">
-            Fulfill Your CSR Obligations with{" "}
-            <span className="text-[var(--bhamasha-primary-dark)]">Transparent Impact</span>
-          </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground">
-            Partner with Bhamasha Trust to meet Section 135 requirements while
-            creating measurable social impact through food rescue and waste reduction.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              asChild
-              size="lg"
-              className="bg-[var(--bhamasha-primary)] hover:bg-[var(--bhamasha-primary-dark)] text-white"
+        <ScrollReveal>
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <motion.h1
+              className="text-4xl md:text-5xl lg:text-6xl font-bold"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: "easeInOut" }}
             >
-              <Link href="/contact">Get Started</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/#impact">View Our Impact</Link>
-            </Button>
+              Fulfill Your CSR Obligations with{" "}
+              <motion.span
+                className="text-[var(--bhamasha-primary-vibrant)]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                Transparent Impact
+              </motion.span>
+            </motion.h1>
+            <motion.p
+              className="text-xl md:text-2xl text-muted-foreground"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1, ease: "easeInOut" }}
+            >
+              Partner with Bhamasha Trust to meet Section 135 requirements while
+              creating measurable social impact through food rescue and waste reduction.
+            </motion.p>
+            <motion.div
+              className="flex flex-col sm:flex-row gap-4 justify-center"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2, ease: "easeInOut" }}
+            >
+              <motion.div 
+                whileHover={{ scale: 1.02 }} 
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+              >
+                <Button
+                  asChild
+                  size="lg"
+                  className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white shadow-lg"
+                >
+                  <Link href="/contact">Get Started</Link>
+                </Button>
+              </motion.div>
+              <motion.div 
+                whileHover={{ scale: 1.02 }} 
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+              >
+                <Button asChild size="lg" variant="outline">
+                  <Link href="/#impact">View Our Impact</Link>
+                </Button>
+              </motion.div>
+            </motion.div>
           </div>
-        </div>
+        </ScrollReveal>
       </Section>
 
       {/* Benefits Section */}
       <Section variant="default" id="benefits">
-        <SectionHeader
-          title="Why Partner with Bhamasha Trust?"
-          description="Comprehensive CSR solutions with transparent reporting and measurable impact"
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <ScrollReveal>
+          <SectionHeader
+            title="Why Partner with Bhamasha Trust?"
+            description="Comprehensive CSR solutions with transparent reporting and measurable impact"
+          />
+        </ScrollReveal>
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {[
             {
               icon: Shield,
@@ -90,29 +133,42 @@ export default function CSRPage() {
           ].map((benefit) => {
             const Icon = benefit.icon;
             return (
-              <Card key={benefit.title} className="hover:shadow-lg transition-shadow">
-                <CardHeader>
-                  <Icon className="h-8 w-8 text-[var(--bhamasha-primary)] mb-2" />
-                  <CardTitle>{benefit.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base">
-                    {benefit.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
+              <motion.div
+                key={benefit.title}
+                whileHover={{ scale: 1.02, y: -2 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+              >
+                <Card className="hover:shadow-lg transition-shadow h-full border-l-4 border-[var(--bhamasha-primary-vibrant)]">
+                  <CardHeader>
+                    <motion.div
+                      whileHover={{ rotate: 5 }}
+                      transition={{ duration: 0.4, ease: "easeInOut" }}
+                    >
+                      <Icon className="h-8 w-8 text-[var(--bhamasha-primary-vibrant)] mb-2" />
+                    </motion.div>
+                    <CardTitle>{benefit.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <CardDescription className="text-base">
+                      {benefit.description}
+                    </CardDescription>
+                  </CardContent>
+                </Card>
+              </motion.div>
             );
           })}
-        </div>
+        </StaggerContainer>
       </Section>
 
       {/* Process Section */}
       <Section variant="muted" id="process">
-        <SectionHeader
-          title="How CSR Partnership Works"
-          description="A streamlined process from onboarding to impact reporting"
-        />
-        <div className="max-w-4xl mx-auto space-y-8">
+        <ScrollReveal>
+          <SectionHeader
+            title="How CSR Partnership Works"
+            description="A streamlined process from onboarding to impact reporting"
+          />
+        </ScrollReveal>
+        <StaggerContainer className="max-w-4xl mx-auto space-y-8">
           {[
             {
               step: "1",
@@ -139,13 +195,19 @@ export default function CSRPage() {
                 "Access detailed quarterly and annual reports with metrics, stories, and documentation for your CSR disclosures and audits.",
             },
           ].map((item) => (
-            <div
+            <motion.div
               key={item.step}
               className="flex gap-6 items-start bg-card p-6 rounded-lg border border-border"
+              whileHover={{ scale: 1.02, x: 5 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
             >
-              <div className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--bhamasha-primary)] text-white flex items-center justify-center font-bold text-xl">
+              <motion.div
+                className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--bhamasha-primary)] text-white flex items-center justify-center font-bold text-xl"
+                whileHover={{ rotate: 360 }}
+                transition={{ duration: 0.6, ease: "easeInOut" }}
+              >
                 {item.step}
-              </div>
+              </motion.div>
               <div className="flex-1">
                 <h3 className="text-xl md:text-2xl font-semibold mb-2">
                   {item.title}
@@ -154,26 +216,28 @@ export default function CSRPage() {
                   {item.description}
                 </p>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </StaggerContainer>
       </Section>
 
       {/* CTA Section */}
       <Section variant="default">
-        <CTABand
-          title="Ready to Start Your CSR Partnership?"
-          description="Join leading companies in creating meaningful social impact through food rescue and waste reduction."
-          primaryAction={{
-            label: "Contact Us",
-            href: "/contact",
-          }}
-          secondaryAction={{
-            label: "Learn More",
-            href: "/about",
-          }}
-          variant="primary"
+        <ScrollReveal>
+          <CTABand
+            title="Ready to Start Your CSR Partnership?"
+            description="Join leading companies in creating meaningful social impact through food rescue and waste reduction."
+            primaryAction={{
+              label: "Contact Us",
+              href: "/contact",
+            }}
+            secondaryAction={{
+              label: "Learn More",
+              href: "/about",
+            }}
+            variant="gradient-primary"
         />
+        </ScrollReveal>
       </Section>
     </>
   );

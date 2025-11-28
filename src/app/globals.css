@@ -57,6 +57,22 @@
   --color-bhamasha-bg-section-1: var(--bhamasha-bg-section-1);
   --color-bhamasha-bg-section-2: var(--bhamasha-bg-section-2);
   --color-bhamasha-bg-section-3: var(--bhamasha-bg-section-3);
+  /* Vibrant Color Variations */
+  --color-bhamasha-primary-vibrant: var(--bhamasha-primary-vibrant);
+  --color-bhamasha-primary-light: var(--bhamasha-primary-light);
+  --color-bhamasha-primary-deep: var(--bhamasha-primary-deep);
+  --color-bhamasha-accent-vibrant: var(--bhamasha-accent-vibrant);
+  --color-bhamasha-accent-light: var(--bhamasha-accent-light);
+  --color-bhamasha-accent-deep: var(--bhamasha-accent-deep);
+  --color-bhamasha-purple: var(--bhamasha-purple);
+  --color-bhamasha-purple-light: var(--bhamasha-purple-light);
+  --color-bhamasha-purple-soft: var(--bhamasha-purple-soft);
+  --color-bhamasha-blue: var(--bhamasha-blue);
+  --color-bhamasha-blue-light: var(--bhamasha-blue-light);
+  --color-bhamasha-blue-soft: var(--bhamasha-blue-soft);
+  --color-bhamasha-green: var(--bhamasha-green);
+  --color-bhamasha-green-light: var(--bhamasha-green-light);
+  --color-bhamasha-green-soft: var(--bhamasha-green-soft);
 
   @keyframes marquee {
     from {
@@ -205,11 +221,36 @@
   --bhamasha-primary: oklch(0.65 0.15 180);
   --bhamasha-primary-soft: oklch(0.92 0.05 180);
   --bhamasha-primary-dark: oklch(0.50 0.18 180);
+  --bhamasha-primary-vibrant: oklch(0.55 0.20 180); /* #0D9488 - More saturated teal */
+  --bhamasha-primary-light: oklch(0.85 0.10 180); /* #5EEAD4 - Lighter teal */
+  --bhamasha-primary-deep: oklch(0.45 0.22 180); /* #0F766E - Deeper teal */
   
   /* Accent: Warm Orange - #F97316 (orange-500) */
   --bhamasha-accent: oklch(0.65 0.18 50);
   --bhamasha-accent-soft: oklch(0.95 0.05 50);
   --bhamasha-accent-dark: oklch(0.50 0.20 50);
+  --bhamasha-accent-vibrant: oklch(0.60 0.22 50); /* #EA580C - More saturated orange */
+  --bhamasha-accent-light: oklch(0.90 0.08 50); /* #FED7AA - Lighter orange */
+  --bhamasha-accent-deep: oklch(0.45 0.24 50); /* #C2410C - Deeper orange */
+  
+  /* New Accent Colors - Professional & Vibrant */
+  --bhamasha-purple: oklch(0.55 0.20 280); /* #7C3AED - Professional purple */
+  --bhamasha-purple-light: oklch(0.80 0.12 280); /* #C4B5FD - Light purple */
+  --bhamasha-purple-soft: oklch(0.95 0.05 280); /* Soft purple background */
+  
+  --bhamasha-blue: oklch(0.50 0.20 250); /* #2563EB - Vibrant blue for trust */
+  --bhamasha-blue-light: oklch(0.75 0.12 250); /* #93C5FD - Light blue */
+  --bhamasha-blue-soft: oklch(0.95 0.05 250); /* Soft blue background */
+  
+  --bhamasha-green: oklch(0.50 0.18 160); /* #059669 - Success green */
+  --bhamasha-green-light: oklch(0.75 0.12 160); /* #6EE7B7 - Light green */
+  --bhamasha-green-soft: oklch(0.95 0.05 160); /* Soft green background */
+  
+  /* Gradient Utilities */
+  --bhamasha-gradient-primary: linear-gradient(135deg, var(--bhamasha-primary-vibrant) 0%, var(--bhamasha-blue) 100%);
+  --bhamasha-gradient-accent: linear-gradient(135deg, var(--bhamasha-accent-vibrant) 0%, var(--bhamasha-purple) 100%);
+  --bhamasha-gradient-soft: linear-gradient(135deg, var(--bhamasha-primary-soft) 0%, var(--bhamasha-blue-soft) 100%);
+  --bhamasha-gradient-warm: linear-gradient(135deg, var(--bhamasha-accent-soft) 0%, var(--bhamasha-green-soft) 100%);
   
   /* Section Backgrounds - Subtle variations */
   --bhamasha-bg-section-1: oklch(0.99 0 0);
@@ -268,10 +309,28 @@
   --bhamasha-primary: oklch(0.70 0.15 180);
   --bhamasha-primary-soft: oklch(0.25 0.05 180);
   --bhamasha-primary-dark: oklch(0.55 0.18 180);
+  --bhamasha-primary-vibrant: oklch(0.65 0.20 180);
+  --bhamasha-primary-light: oklch(0.30 0.10 180);
+  --bhamasha-primary-deep: oklch(0.60 0.22 180);
   
   --bhamasha-accent: oklch(0.70 0.18 50);
   --bhamasha-accent-soft: oklch(0.25 0.05 50);
   --bhamasha-accent-dark: oklch(0.55 0.20 50);
+  --bhamasha-accent-vibrant: oklch(0.65 0.22 50);
+  --bhamasha-accent-light: oklch(0.30 0.08 50);
+  --bhamasha-accent-deep: oklch(0.60 0.24 50);
+  
+  --bhamasha-purple: oklch(0.65 0.20 280);
+  --bhamasha-purple-light: oklch(0.30 0.12 280);
+  --bhamasha-purple-soft: oklch(0.25 0.05 280);
+  
+  --bhamasha-blue: oklch(0.60 0.20 250);
+  --bhamasha-blue-light: oklch(0.30 0.12 250);
+  --bhamasha-blue-soft: oklch(0.25 0.05 250);
+  
+  --bhamasha-green: oklch(0.60 0.18 160);
+  --bhamasha-green-light: oklch(0.30 0.12 160);
+  --bhamasha-green-soft: oklch(0.25 0.05 160);
   
   --bhamasha-bg-section-1: oklch(0.15 0 0);
   --bhamasha-bg-section-2: oklch(0.18 0.005 180);

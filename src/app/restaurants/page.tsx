@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Section } from "@/components/sections/section";
 import { SectionHeader } from "@/components/sections/section-header";
 import { CTABand } from "@/components/sections/cta-band";
+import { ScrollReveal } from "@/components/animations/scroll-reveal";
+import { StaggerContainer } from "@/components/animations/stagger-container";
+import { motion } from "framer-motion";
 import {
   UtensilsCrossed,
   Heart,
@@ -19,38 +24,78 @@ export default function RestaurantsPage() {
     <>
       {/* Hero Section */}
       <Section variant="accent" className="pt-8 md:pt-12">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold">
-            Turn Your Surplus Food into{" "}
-            <span className="text-[var(--bhamasha-accent-dark)]">Social Impact</span>
-          </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground">
-            Join our network of restaurants, dairies, bakeries, and hotels
-            making a difference. Your surplus food can feed families, support
-            animals, and create compost.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              asChild
-              size="lg"
-              className="bg-[var(--bhamasha-accent)] hover:bg-[var(--bhamasha-accent-dark)] text-white"
+        <div className="relative z-10 w-full">
+          <ScrollReveal>
+            <div className="max-w-4xl mx-auto text-center space-y-6 px-4 sm:px-6 lg:px-8 py-20 md:py-32">
+            <motion.h1
+              className="text-4xl md:text-5xl lg:text-6xl font-bold"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
             >
-              <Link href="/contact">Join Our Network</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/#how-it-works">How It Works</Link>
-            </Button>
+              Turn Your Surplus Food into{" "}
+              <motion.span
+                className="text-[var(--bhamasha-accent-dark)]"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                Social Impact
+              </motion.span>
+            </motion.h1>
+            <motion.p
+              className="text-xl md:text-2xl text-muted-foreground"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+            >
+              Join our network of restaurants, dairies, bakeries, and hotels
+              making a difference. Your surplus food can feed families, support
+              animals, and create compost.
+            </motion.p>
+            <motion.div
+              className="flex flex-col sm:flex-row gap-4 justify-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              <motion.div 
+                whileHover={{ scale: 1.02 }} 
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+              >
+                <Button
+                  asChild
+                  size="lg"
+                  className="bg-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-deep)] text-white shadow-lg"
+                >
+                  <Link href="/contact">Join Our Network</Link>
+                </Button>
+              </motion.div>
+              <motion.div 
+                whileHover={{ scale: 1.02 }} 
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+              >
+                <Button asChild size="lg" variant="outline">
+                  <Link href="/#how-it-works">How It Works</Link>
+                </Button>
+              </motion.div>
+            </motion.div>
           </div>
+        </ScrollReveal>
         </div>
       </Section>
 
       {/* Benefits Section */}
       <Section variant="default" id="benefits">
-        <SectionHeader
-          title="Benefits for Food Businesses"
-          description="Why restaurants, dairies, bakeries, and hotels partner with us"
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <ScrollReveal>
+          <SectionHeader
+            title="Benefits for Food Businesses"
+            description="Why restaurants, dairies, bakeries, and hotels partner with us"
+          />
+        </ScrollReveal>
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {[
             {
               icon: Heart,
@@ -91,29 +136,42 @@ export default function RestaurantsPage() {
           ].map((benefit) => {
             const Icon = benefit.icon;
             return (
-              <Card key={benefit.title} className="hover:shadow-lg transition-shadow">
-                <CardHeader>
-                  <Icon className="h-8 w-8 text-[var(--bhamasha-accent)] mb-2" />
-                  <CardTitle>{benefit.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base">
-                    {benefit.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
+              <motion.div
+                key={benefit.title}
+                whileHover={{ scale: 1.02, y: -2 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+              >
+                <Card className="hover:shadow-lg transition-shadow h-full border-l-4 border-[var(--bhamasha-green)]">
+                  <CardHeader>
+                    <motion.div
+                      whileHover={{ rotate: 5 }}
+                      transition={{ duration: 0.4, ease: "easeInOut" }}
+                    >
+                      <Icon className="h-8 w-8 text-[var(--bhamasha-green)] mb-2" />
+                    </motion.div>
+                    <CardTitle>{benefit.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <CardDescription className="text-base">
+                      {benefit.description}
+                    </CardDescription>
+                  </CardContent>
+                </Card>
+              </motion.div>
             );
           })}
-        </div>
+        </StaggerContainer>
       </Section>
 
       {/* Process Section */}
       <Section variant="muted" id="process">
-        <SectionHeader
-          title="How It Works for Restaurants"
-          description="A simple process from sign-up to impact"
-        />
-        <div className="max-w-4xl mx-auto space-y-8">
+        <ScrollReveal>
+          <SectionHeader
+            title="How It Works for Restaurants"
+            description="A simple process from sign-up to impact"
+          />
+        </ScrollReveal>
+        <StaggerContainer className="max-w-4xl mx-auto space-y-8">
           {[
             {
               step: "1",
@@ -140,13 +198,19 @@ export default function RestaurantsPage() {
                 "Receive regular updates on how your surplus food is making a difference, including stories and metrics from the communities you're supporting.",
             },
           ].map((item) => (
-            <div
+            <motion.div
               key={item.step}
-              className="flex gap-6 items-start bg-card p-6 rounded-lg border border-border"
+              className="flex gap-6 items-start bg-card p-6 rounded-lg border border-border border-l-4 border-[var(--bhamasha-green)]"
+              whileHover={{ scale: 1.01, x: 3 }}
+              transition={{ type: "spring", stiffness: 300, damping: 80, duration: 0.4 }}
             >
-              <div className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--bhamasha-accent)] text-white flex items-center justify-center font-bold text-xl">
+              <motion.div
+                className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--bhamasha-green)] text-white flex items-center justify-center font-bold text-xl"
+                whileHover={{ rotate: 5 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+              >
                 {item.step}
-              </div>
+              </motion.div>
               <div className="flex-1">
                 <h3 className="text-xl md:text-2xl font-semibold mb-2">
                   {item.title}
@@ -155,54 +219,70 @@ export default function RestaurantsPage() {
                   {item.description}
                 </p>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </StaggerContainer>
       </Section>
 
       {/* Business Types Section */}
       <Section variant="default" id="business-types">
-        <SectionHeader
-          title="We Work With All Food Businesses"
-          description="Restaurants, dairies, bakeries, hotels, and more"
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <ScrollReveal>
+          <SectionHeader
+            title="We Work With All Food Businesses"
+            description="Restaurants, dairies, bakeries, hotels, and more"
+          />
+        </ScrollReveal>
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
             { name: "Restaurants", icon: "🍽️" },
             { name: "Dairies", icon: "🥛" },
             { name: "Bakeries", icon: "🍞" },
             { name: "Hotels", icon: "🏨" },
           ].map((type) => (
-            <Card key={type.name} className="text-center hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="text-5xl mb-4">{type.icon}</div>
-                <CardTitle>{type.name}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  We collect surplus food from {type.name.toLowerCase()} of all sizes.
-                </CardDescription>
-              </CardContent>
-            </Card>
+            <motion.div
+              key={type.name}
+              whileHover={{ scale: 1.02, y: -2 }}
+              transition={{ type: "spring", stiffness: 300, damping: 80, duration: 0.4 }}
+            >
+              <Card className="text-center hover:shadow-lg transition-shadow h-full border-t-4 border-[var(--bhamasha-accent-vibrant)]">
+                <CardHeader>
+                  <motion.div
+                    className="text-5xl mb-4"
+                    whileHover={{ scale: 1.05, rotate: 5 }}
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                  >
+                    {type.icon}
+                  </motion.div>
+                  <CardTitle>{type.name}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription>
+                    We collect surplus food from {type.name.toLowerCase()} of all sizes.
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
-        </div>
+        </StaggerContainer>
       </Section>
 
       {/* CTA Section */}
       <Section variant="default">
-        <CTABand
-          title="Ready to Join Our Network?"
-          description="Start making a difference today. Your surplus food can transform lives."
-          primaryAction={{
-            label: "Contact Us",
-            href: "/contact",
-          }}
-          secondaryAction={{
-            label: "Learn More",
-            href: "/about",
-          }}
-          variant="accent"
-        />
+        <ScrollReveal>
+          <CTABand
+            title="Ready to Join Our Network?"
+            description="Start making a difference today. Your surplus food can transform lives."
+            primaryAction={{
+              label: "Contact Us",
+              href: "/contact",
+            }}
+            secondaryAction={{
+              label: "Learn More",
+              href: "/about",
+            }}
+            variant="gradient-accent"
+          />
+        </ScrollReveal>
       </Section>
     </>
   );

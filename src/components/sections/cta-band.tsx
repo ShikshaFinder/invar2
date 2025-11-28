@@ -15,13 +15,18 @@ interface CTABandProps {
     href: string;
   };
   className?: string;
-  variant?: "default" | "primary" | "accent";
+  variant?: "default" | "primary" | "accent" | "purple" | "blue" | "green" | "gradient-primary" | "gradient-accent";
 }
 
 const variantStyles = {
   default: "bg-muted/50",
-  primary: "bg-[var(--bhamasha-primary)] text-white",
-  accent: "bg-[var(--bhamasha-accent)] text-white",
+  primary: "bg-[var(--bhamasha-primary-vibrant)] text-white",
+  accent: "bg-[var(--bhamasha-accent-vibrant)] text-white",
+  purple: "bg-[var(--bhamasha-purple)] text-white",
+  blue: "bg-[var(--bhamasha-blue)] text-white",
+  green: "bg-[var(--bhamasha-green)] text-white",
+  "gradient-primary": "bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] text-white",
+  "gradient-accent": "bg-gradient-to-br from-[var(--bhamasha-accent-vibrant)] to-[var(--bhamasha-purple)] text-white",
 };
 
 export function CTABand({
@@ -35,6 +40,7 @@ export function CTABand({
   const isDark = variant !== "default";
   const textColor = isDark ? "text-white" : "text-foreground";
   const descColor = isDark ? "text-white/90" : "text-muted-foreground";
+  const hasGradient = variant === "gradient-primary" || variant === "gradient-accent";
 
   return (
     <div

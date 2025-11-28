@@ -4,7 +4,7 @@ import { ReactNode } from "react";
 interface SectionProps {
   children: ReactNode;
   className?: string;
-  variant?: "default" | "primary" | "accent" | "muted";
+  variant?: "default" | "primary" | "accent" | "muted" | "purple" | "blue" | "green";
   id?: string;
 }
 
@@ -13,6 +13,9 @@ const variantStyles = {
   primary: "bg-[var(--bhamasha-primary-soft)]",
   accent: "bg-[var(--bhamasha-accent-soft)]",
   muted: "bg-muted/30",
+  purple: "bg-[var(--bhamasha-purple-soft)]",
+  blue: "bg-[var(--bhamasha-blue-soft)]",
+  green: "bg-[var(--bhamasha-green-soft)]",
 };
 
 export function Section({
