@@ -1,0 +1,169 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section } from "@/components/sections/section";
+import { SectionHeader } from "@/components/sections/section-header";
+import { CTABand } from "@/components/sections/cta-band";
+import { Heart, Target, Users, Leaf } from "lucide-react";
+
+export default function AboutPage() {
+  return (
+    <>
+      {/* Hero Section */}
+      <Section variant="primary" className="pt-8 md:pt-12">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold">
+            About <span className="text-[var(--bhamasha-primary-dark)]">Bhamasha Trust</span>
+          </h1>
+          <p className="text-xl md:text-2xl text-muted-foreground">
+            We're on a mission to transform food waste into life, creating a
+            sustainable cycle of giving that benefits communities, animals, and
+            the environment.
+          </p>
+        </div>
+      </Section>
+
+      {/* History Section */}
+      <Section variant="default" id="history">
+        <SectionHeader
+          title="Our Story"
+          description="How Bhamasha Trust began"
+          align="left"
+        />
+        <div className="max-w-3xl mx-auto space-y-6 text-lg text-muted-foreground leading-relaxed">
+          <p>
+            Bhamasha Trust was founded with a simple yet powerful vision: to
+            ensure that no surplus food goes to waste when it can feed someone
+            in need, support animal welfare, or enrich the soil.
+          </p>
+          <p>
+            We recognized that restaurants, dairies, bakeries, and hotels
+            generate significant amounts of surplus food daily. At the same
+            time, orphanages, animal shelters, and communities need support.
+            Bhamasha Trust bridges this gap.
+          </p>
+          <p>
+            Today, we work with a growing network of food businesses and CSR
+            partners to create measurable social impact through transparent,
+            efficient food rescue operations.
+          </p>
+        </div>
+      </Section>
+
+      {/* Mission Section */}
+      <Section variant="muted" id="mission">
+        <SectionHeader
+          title="Our Mission"
+          description="What drives us every day"
+        />
+        <div className="max-w-3xl mx-auto">
+          <Card className="border-2 border-[var(--bhamasha-primary)]">
+            <CardHeader>
+              <CardTitle className="text-3xl flex items-center gap-3">
+                <Target className="h-8 w-8 text-[var(--bhamasha-primary)]" />
+                Mission Statement
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                To rescue surplus food from businesses and ensure it reaches
+                those who need it most—whether that's feeding humans, supporting
+                animals, or creating compost. We aim to create a sustainable,
+                transparent system that reduces food waste while maximizing
+                social and environmental impact.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+
+      {/* Values Section */}
+      <Section variant="default" id="values">
+        <SectionHeader
+          title="Our Values"
+          description="The principles that guide everything we do"
+        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+          {[
+            {
+              icon: Heart,
+              title: "Compassion",
+              description:
+                "We believe in the dignity of every living being and work to ensure food reaches those who need it most.",
+            },
+            {
+              icon: Leaf,
+              title: "Sustainability",
+              description:
+                "We're committed to environmental responsibility, ensuring food waste is minimized and resources are maximized.",
+            },
+            {
+              icon: Users,
+              title: "Transparency",
+              description:
+                "We provide clear, detailed reporting on all operations, ensuring partners can see exactly how their contributions create impact.",
+            },
+            {
+              icon: Target,
+              title: "Impact",
+              description:
+                "We measure success not just by volume, but by the real difference we make in communities, for animals, and for the environment.",
+            },
+          ].map((value) => {
+            const Icon = value.icon;
+            return (
+              <Card key={value.title} className="hover:shadow-lg transition-shadow">
+                <CardHeader>
+                  <Icon className="h-8 w-8 text-[var(--bhamasha-primary)] mb-2" />
+                  <CardTitle>{value.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">
+                    {value.description}
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </Section>
+
+      {/* Team/Trustees Placeholder */}
+      <Section variant="muted" id="team">
+        <SectionHeader
+          title="Our Team"
+          description="The people behind Bhamasha Trust"
+        />
+        <div className="max-w-3xl mx-auto text-center">
+          <p className="text-lg text-muted-foreground leading-relaxed mb-8">
+            Bhamasha Trust is run by a dedicated team of trustees, volunteers,
+            and staff committed to our mission. We work closely with partner
+            organizations, food businesses, and CSR teams to maximize our impact.
+          </p>
+          <div className="bg-muted/50 rounded-lg p-8">
+            <p className="text-muted-foreground">
+              Team and trustee information will be added here.
+            </p>
+          </div>
+        </div>
+      </Section>
+
+      {/* CTA Section */}
+      <Section variant="default">
+        <CTABand
+          title="Want to Learn More or Get Involved?"
+          description="Whether you're interested in partnering, volunteering, or learning more about our work, we'd love to hear from you."
+          primaryAction={{
+            label: "Contact Us",
+            href: "/contact",
+          }}
+          secondaryAction={{
+            label: "View Our Impact",
+            href: "/#impact",
+          }}
+        />
+      </Section>
+    </>
+  );
+}
+

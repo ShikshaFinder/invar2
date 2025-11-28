@@ -49,6 +49,14 @@
   --color-color-3: var(----color-3);
   --color-color-2: var(----color-2);
   --color-color-1: var(----color-1);
+  /* Bhamasha Trust Color System */
+  --color-bhamasha-primary: var(--bhamasha-primary);
+  --color-bhamasha-primary-soft: var(--bhamasha-primary-soft);
+  --color-bhamasha-accent: var(--bhamasha-accent);
+  --color-bhamasha-accent-soft: var(--bhamasha-accent-soft);
+  --color-bhamasha-bg-section-1: var(--bhamasha-bg-section-1);
+  --color-bhamasha-bg-section-2: var(--bhamasha-bg-section-2);
+  --color-bhamasha-bg-section-3: var(--bhamasha-bg-section-3);
 
   @keyframes marquee {
     from {
@@ -191,6 +199,28 @@
   --destructive-foreground: oklch(1 0 0);
   --font-geist-sans: "Geist Sans", sans-serif;
   --font-geist-mono: "Geist Mono", monospace;
+  
+  /* Bhamasha Trust Color System */
+  /* Primary: Trust Blue/Teal - #14B8A6 (teal-500) */
+  --bhamasha-primary: oklch(0.65 0.15 180);
+  --bhamasha-primary-soft: oklch(0.92 0.05 180);
+  --bhamasha-primary-dark: oklch(0.50 0.18 180);
+  
+  /* Accent: Warm Orange - #F97316 (orange-500) */
+  --bhamasha-accent: oklch(0.65 0.18 50);
+  --bhamasha-accent-soft: oklch(0.95 0.05 50);
+  --bhamasha-accent-dark: oklch(0.50 0.20 50);
+  
+  /* Section Backgrounds - Subtle variations */
+  --bhamasha-bg-section-1: oklch(0.99 0 0);
+  --bhamasha-bg-section-2: oklch(0.98 0.005 180);
+  --bhamasha-bg-section-3: oklch(0.97 0.01 50);
+  
+  /* Typography Scale */
+  --font-weight-display: 700;
+  --font-weight-heading: 600;
+  --font-weight-body: 400;
+  --font-weight-body-medium: 500;
 }
 
 .dark {
@@ -233,6 +263,19 @@
   --color-4: hsl(60 100% 70%);
   --color-5: hsl(295 100% 45%);
   --destructive-foreground: oklch(1 0 0);
+  
+  /* Bhamasha Trust Color System - Dark Mode */
+  --bhamasha-primary: oklch(0.70 0.15 180);
+  --bhamasha-primary-soft: oklch(0.25 0.05 180);
+  --bhamasha-primary-dark: oklch(0.55 0.18 180);
+  
+  --bhamasha-accent: oklch(0.70 0.18 50);
+  --bhamasha-accent-soft: oklch(0.25 0.05 50);
+  --bhamasha-accent-dark: oklch(0.55 0.20 50);
+  
+  --bhamasha-bg-section-1: oklch(0.15 0 0);
+  --bhamasha-bg-section-2: oklch(0.18 0.005 180);
+  --bhamasha-bg-section-3: oklch(0.20 0.01 50);
 }
 
 @layer base {
@@ -241,5 +284,31 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  
+  /* Typography Scale for Bhamasha Trust */
+  h1 {
+    @apply text-4xl md:text-5xl font-bold tracking-tight;
+    font-weight: var(--font-weight-display);
+  }
+  
+  h2 {
+    @apply text-3xl md:text-4xl font-semibold tracking-tight;
+    font-weight: var(--font-weight-heading);
+  }
+  
+  h3 {
+    @apply text-2xl md:text-3xl font-semibold tracking-tight;
+    font-weight: var(--font-weight-heading);
+  }
+  
+  h4 {
+    @apply text-xl md:text-2xl font-semibold tracking-tight;
+    font-weight: var(--font-weight-heading);
+  }
+  
+  p {
+    @apply text-base md:text-lg leading-relaxed;
+    font-weight: var(--font-weight-body);
   }
 }
