@@ -9,7 +9,7 @@ interface SectionProps {
 }
 
 const variantStyles = {
-  default: "bg-background",
+  default: "bg-white",
   primary: "bg-[var(--bhamasha-primary-soft)]",
   accent: "bg-[var(--bhamasha-accent-soft)]",
   muted: "bg-muted/30",

@@ -283,7 +283,11 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-white text-foreground;
+    background-color: white;
+  }
+  html {
+    background-color: white;
   }
   
   /* Typography Scale for Bhamasha Trust */
