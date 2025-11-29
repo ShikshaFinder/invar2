@@ -19,53 +19,64 @@ export default function Home() {
   return (
     <>
       {/* Hero Section */}
-      <Section variant="default" className="pt-0 pb-0 relative overflow-hidden min-h-[600px] md:min-h-[700px] flex items-center">
+      <Section variant="default" className="pt-0 pb-0 relative overflow-hidden min-h-[650px] md:min-h-[750px] flex items-center">
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
-        <Image
+          <Image
             src="/images/hero-image.jpg"
             alt="Bhamasha Trust Hero"
             fill
             className="object-cover"
-          priority
+            priority
             quality={90}
           />
-          {/* Overlay for better text readability - darker */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/75 to-black/65" />
+          {/* Moderate overlay for better text readability */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/50 to-black/40" />
         </div>
 
         {/* Content */}
         <div className="relative z-10 w-full">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-36">
             <motion.div
-              className="space-y-6 text-center md:text-right"
+              className="space-y-8 text-center md:text-right"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
             >
+              {/* Tagline */}
+              <motion.p
+                className="text-sm md:text-base font-semibold uppercase tracking-wider text-white drop-shadow-lg md:ml-auto md:max-w-2xl"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
+              >
+                Turning Surplus Food into Life
+              </motion.p>
+
               {/* Main Heading */}
               <motion.h1
-                className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-white md:ml-auto md:max-w-2xl"
+                className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] text-white drop-shadow-2xl md:ml-auto md:max-w-3xl"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
               >
-                Bhamasha Trust 
+                Bhamasha Trust
               </motion.h1>
 
               {/* Description */}
               <motion.p
-                className="text-base md:text-lg text-white/90 max-w-3xl mx-auto md:ml-auto md:mr-0 leading-relaxed"
+                className="text-sm md:text-base lg:text-lg text-white drop-shadow-lg max-w-2xl mx-auto md:ml-auto md:mr-0 leading-relaxed font-light"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
               >
-Converting Surplus Food into Life
+                We rescue surplus food from restaurants, dairies, bakeries, and hotels. We donate safe food to humans, feed animals, create compost, and help companies fulfill CSR obligations with transparent reporting.
               </motion.p>
+            
 
               {/* CTA Buttons */}
               <motion.div
-                className="flex flex-col sm:flex-row gap-4 justify-center md:justify-end pt-4"
+                className="flex flex-col sm:flex-row gap-4 justify-center md:justify-end pt-6"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
@@ -78,7 +89,7 @@ Converting Surplus Food into Life
                   <Button
                     asChild
                     size="lg"
-                    className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white shadow-lg text-base px-8"
+                    className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white shadow-xl hover:shadow-2xl transition-all duration-300 text-base md:text-lg font-semibold px-8 md:px-10 py-6 md:py-7 rounded-lg"
                   >
                     <Link href="/csr">Partner in CSR</Link>
                   </Button>
@@ -91,8 +102,7 @@ Converting Surplus Food into Life
                   <Button
                     asChild
                     size="lg"
-                    variant="outline"
-                    className="border-2 border-white text-white hover:bg-white/10 backdrop-blur-sm text-base px-8"
+                    className="bg-white/10 backdrop-blur-md border-2 border-white/30 text-white hover:bg-white/20 hover:border-white/50 transition-all duration-300 text-base md:text-lg font-semibold px-8 md:px-10 py-6 md:py-7 rounded-lg shadow-xl hover:shadow-2xl"
                   >
                     <Link href="/restaurants">For Restaurants</Link>
                   </Button>
