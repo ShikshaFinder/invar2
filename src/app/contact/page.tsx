@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Section } from "@/components/sections/section";
 import { SectionHeader } from "@/components/sections/section-header";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, MessageCircle } from "lucide-react";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -179,18 +179,36 @@ export default function ContactPage() {
                   <Phone className="h-5 w-5 text-[var(--bhamasha-primary)] mt-1" />
                   <div>
                     <p className="font-medium">Phone</p>
-                    <p className="text-sm text-muted-foreground">
-                      +91 XXX XXX XXXX
-                    </p>
+                    <a 
+                      href="tel:+917202033384" 
+                      className="text-sm text-muted-foreground hover:text-[var(--bhamasha-primary)] transition-colors block"
+                    >
+                      +91 72020 33384
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <MessageCircle className="h-5 w-5 text-[var(--bhamasha-primary)] mt-1" />
+                  <div>
+                    <p className="font-medium">WhatsApp</p>
+                    <a 
+                      href="https://wa.me/917202033384" 
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-muted-foreground hover:text-[var(--bhamasha-primary)] transition-colors block"
+                    >
+                      +91 72020 33384
+                    </a>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
                   <MapPin className="h-5 w-5 text-[var(--bhamasha-primary)] mt-1" />
                   <div>
                     <p className="font-medium">Address</p>
-                    <p className="text-sm text-muted-foreground">
-                      Bhamasha Trust<br />
-                      [Address to be added]
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      403, 4th Floor, 'Samruddhi',<br />
+                      Opp. Old High Court, B/H Navdeep Bldg.,<br />
+                      Navrangpura, Ahmedabad-380014
                     </p>
                   </div>
                 </div>
@@ -207,15 +225,30 @@ export default function ContactPage() {
                   opportunities, please use the contact form or reach out
                   directly via email.
                 </p>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="w-full"
-                >
-                  <a href="mailto:contact@bhamashatrust.org">
-                    Email Us Directly
-                  </a>
-                </Button>
+                <div className="space-y-3">
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="w-full"
+                  >
+                    <a href="mailto:contact@bhamashatrust.org">
+                      Email Us Directly
+                    </a>
+                  </Button>
+                  <Button
+                    asChild
+                    className="w-full bg-green-600 hover:bg-green-700 text-white"
+                  >
+                    <a 
+                      href="https://wa.me/917202033384" 
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle className="h-4 w-4 mr-2" />
+                      WhatsApp Us
+                    </a>
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </div>

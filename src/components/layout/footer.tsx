@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Youtube, Linkedin, Instagram } from "lucide-react";
+import { Youtube, Linkedin, Instagram, Phone, MapPin, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const quickLinks = [
@@ -39,6 +39,34 @@ export function Footer() {
               Turning surplus food into life. We rescue, donate, and transform
               food waste into meaningful impact.
             </p>
+            <div className="space-y-2">
+              <div className="flex items-start gap-2">
+                <MapPin className="h-4 w-4 text-[var(--bhamasha-primary)] mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  403, 4th Floor, 'Samruddhi', Opp. Old High Court, B/H Navdeep Bldg., Navrangpura, Ahmedabad-380014
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-[var(--bhamasha-primary)] flex-shrink-0" />
+                <a 
+                  href="tel:+917202033384" 
+                  className="text-xs text-muted-foreground hover:text-[var(--bhamasha-primary)] transition-colors"
+                >
+                  +91 72020 33384
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 text-[var(--bhamasha-primary)] flex-shrink-0" />
+                <a 
+                  href="https://wa.me/917202033384" 
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-muted-foreground hover:text-[var(--bhamasha-primary)] transition-colors"
+                >
+                  WhatsApp Us
+                </a>
+              </div>
+            </div>
             <p className="text-xs text-muted-foreground">
               Registered under the Indian Trusts Act, 1882
             </p>
