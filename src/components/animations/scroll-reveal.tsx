@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -33,17 +33,21 @@ export function ScrollReveal({
 }: ScrollRevealProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, { amount: threshold, once });
+  const shouldReduceMotion = useReducedMotion();
 
   const variants = directionVariants[direction];
+  const finalVariants = shouldReduceMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 } }
+    : variants;
 
   return (
     <motion.div
       ref={ref}
-      initial={variants.initial}
-      animate={isInView ? variants.animate : variants.initial}
+      initial={finalVariants.initial}
+      animate={isInView ? finalVariants.animate : finalVariants.initial}
       transition={{
-        duration,
-        delay,
+        duration: shouldReduceMotion ? 0 : duration,
+        delay: shouldReduceMotion ? 0 : delay,
         ease: "easeInOut",
       }}
       className={cn(className)}

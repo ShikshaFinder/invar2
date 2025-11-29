@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/sections/section-header";
 import { CTABand } from "@/components/sections/cta-band";
 import { ScrollReveal } from "@/components/animations/scroll-reveal";
 import { StaggerContainer } from "@/components/animations/stagger-container";
+import { CSRPartnershipForm } from "@/components/forms/csr-partnership-form";
 import { motion } from "framer-motion";
 import {
   Building2,
@@ -48,8 +49,7 @@ export default function CSRPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.1, ease: "easeInOut" }}
             >
-              Partner with Bhamasha Trust to meet Section 135 requirements while
-              creating measurable social impact through food rescue and waste reduction.
+              Fulfill your CSR obligations under Companies Act 2013 Section 135 with transparent reporting, geo-tagged proof, video updates, and detailed utilization reports. Low admin overhead, maximum impact.
             </motion.p>
             <motion.div
               className="flex flex-col sm:flex-row gap-4 justify-center"
@@ -96,21 +96,21 @@ export default function CSRPage() {
           {[
             {
               icon: Shield,
-              title: "CSR Compliance",
+              title: "Companies Act 2013 Compliance",
               description:
-                "Meet Section 135 of the Companies Act, 2013 requirements with proper documentation and reporting.",
+                "Fully compliant with Section 135 requirements. We provide all necessary documentation, utilization certificates, and audit-ready reports for your CSR disclosures.",
             },
             {
               icon: FileText,
-              title: "Transparent Reporting",
+              title: "Transparent Reporting & Proof",
               description:
-                "Get detailed impact reports, dashboards, and documentation for your CSR audits and disclosures.",
+                "Get geo-tagged proof of food distribution, video updates from the field, detailed utilization reports, and comprehensive impact dashboards. Everything you need for CSR audits and board presentations.",
             },
             {
               icon: BarChart3,
-              title: "Measurable Impact",
+              title: "Measurable Impact Metrics",
               description:
-                "Track real-time metrics: meals donated, animals fed, compost created, and communities served.",
+                "Track real-time metrics: meals donated to orphanages, animals fed, compost created, and communities served. See exactly where your CSR funds create impact.",
             },
             {
               icon: TrendingUp,
@@ -126,9 +126,9 @@ export default function CSRPage() {
             },
             {
               icon: CheckCircle2,
-              title: "Easy Partnership",
+              title: "Low Admin Overhead",
               description:
-                "Simple onboarding, flexible contribution models, and dedicated support throughout your partnership.",
+                "We handle all operational logistics. Simple onboarding, flexible contribution models, and dedicated support. Your CSR team spends less time on administration and more on impact.",
             },
           ].map((benefit) => {
             const Icon = benefit.icon;
@@ -190,9 +190,9 @@ export default function CSRPage() {
             },
             {
               step: "4",
-              title: "Transparent Reporting",
+              title: "Transparent Reporting & Documentation",
               description:
-                "Access detailed quarterly and annual reports with metrics, stories, and documentation for your CSR disclosures and audits.",
+                "Access detailed quarterly and annual reports with geo-tagged proof, video updates, utilization certificates, and comprehensive metrics. All documentation is audit-ready for your CSR disclosures under Companies Act 2013.",
             },
           ].map((item) => (
             <motion.div
@@ -219,6 +219,19 @@ export default function CSRPage() {
             </motion.div>
           ))}
         </StaggerContainer>
+      </Section>
+
+      {/* CSR Partnership Form Section */}
+      <Section variant="default" id="csr-form">
+        <ScrollReveal>
+          <SectionHeader
+            title="Start Your CSR Partnership"
+            description="Fill out the form below and our team will contact you within 24 hours to discuss your CSR goals and create a customized partnership plan."
+          />
+        </ScrollReveal>
+        <div className="max-w-3xl mx-auto">
+          <CSRPartnershipForm />
+        </div>
       </Section>
 
       {/* CTA Section */}

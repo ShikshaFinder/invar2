@@ -25,11 +25,12 @@ export default function Home() {
         <div className="absolute inset-0 z-0">
         <Image
             src="/images/hero-image.jpg"
-            alt="Bhamasha Trust Hero"
+            alt="Bhamasha Trust - Converting Surplus Food into Life"
             fill
             className="object-cover"
-          priority
+            priority
             quality={90}
+            sizes="100vw"
           />
           {/* Moderate overlay for better text readability */}
           <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/50 to-black/40" />
@@ -197,9 +198,10 @@ export default function Home() {
               >
                 <Image
                   src="/images/story-1.jpg"
-                  alt="Food donation story"
+                  alt="Surplus food being collected from a restaurant and delivered to an orphanage"
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  sizes="(max-width: 768px) 100vw, 50vw"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent flex items-end p-6">
                   <div>
@@ -217,9 +219,10 @@ export default function Home() {
               >
                 <Image
                   src="/images/feeding-animals.png"
-                  alt="Feeding animals"
+                  alt="Secondary-grade food being fed to street animals and cattle at animal shelters"
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  sizes="(max-width: 768px) 100vw, 50vw"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent flex items-end p-6">
                   <div>

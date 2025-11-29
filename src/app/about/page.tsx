@@ -32,20 +32,16 @@ export default function AboutPage() {
         />
         <div className="max-w-3xl mx-auto space-y-6 text-lg text-muted-foreground leading-relaxed">
           <p>
-            Bhamasha Trust was founded with a simple yet powerful vision: to
-            ensure that no surplus food goes to waste when it can feed someone
-            in need, support animal welfare, or enrich the soil.
+            Bhamasha Trust was born from a simple observation: while restaurants, dairies, bakeries, and hotels generate significant amounts of surplus food daily, orphanages, animal shelters, and communities struggle with food security. We saw an opportunity to bridge this gap—turning what was considered waste into life-sustaining resources.
           </p>
           <p>
-            We recognized that restaurants, dairies, bakeries, and hotels
-            generate significant amounts of surplus food daily. At the same
-            time, orphanages, animal shelters, and communities need support.
-            Bhamasha Trust bridges this gap.
+            Founded in Ahmedabad, we started with a vision to ensure that no surplus food goes to waste when it can feed someone in need, support animal welfare, or enrich the soil. What began as a local initiative has grown into a trusted partner for food businesses and CSR teams across the region.
           </p>
           <p>
-            Today, we work with a growing network of food businesses and CSR
-            partners to create measurable social impact through transparent,
-            efficient food rescue operations.
+            Our on-ground experience has taught us that trust and transparency are everything. We've built our operations on the principle that every partner—whether a restaurant owner or a CSR director—deserves to see exactly how their contribution creates impact. That's why we provide geo-tagged proof, video updates, and detailed utilization reports.
+          </p>
+          <p>
+            Today, we work with a growing network of food businesses and CSR partners to create measurable social impact. But we remain grounded in our core values: compassion for all living beings, transparency in all operations, and a commitment to creating real, tangible change in our communities.
           </p>
         </div>
       </Section>
@@ -66,11 +62,7 @@ export default function AboutPage() {
             </CardHeader>
             <CardContent>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                To rescue surplus food from businesses and ensure it reaches
-                those who need it most—whether that's feeding humans, supporting
-                animals, or creating compost. We aim to create a sustainable,
-                transparent system that reduces food waste while maximizing
-                social and environmental impact.
+                To rescue surplus food from businesses and ensure it reaches those who need it most—whether that's feeding humans, supporting animals, or creating compost. We aim to create a sustainable, transparent system that reduces food waste while maximizing social and environmental impact. Our mission is grounded in trust, built on transparency, and driven by compassion for all living beings.
               </p>
             </CardContent>
           </Card>

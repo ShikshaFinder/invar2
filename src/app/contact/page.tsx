@@ -51,7 +51,7 @@ export default function ContactPage() {
             Get in <span className="text-[var(--bhamasha-primary-dark)]">Touch</span>
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground">
-            Have questions? Want to partner with us? We'd love to hear from you.
+            Whether you're a CSR team looking to fulfill obligations or a restaurant wanting to reduce waste, we're here to help. Get in touch and let's create impact together.
           </p>
         </div>
       </Section>
@@ -65,7 +65,7 @@ export default function ContactPage() {
               <CardHeader>
                 <CardTitle className="text-2xl">Send us a Message</CardTitle>
                 <CardDescription>
-                  Fill out the form below and we'll get back to you as soon as possible.
+                  Choose your inquiry type below. For CSR partnerships, we'll discuss compliance, reporting, and impact metrics. For restaurant onboarding, we'll customize a collection schedule that works for you.
                 </CardDescription>
               </CardHeader>
               <CardContent>

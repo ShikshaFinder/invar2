@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/sections/section-header";
 import { CTABand } from "@/components/sections/cta-band";
 import { ScrollReveal } from "@/components/animations/scroll-reveal";
 import { StaggerContainer } from "@/components/animations/stagger-container";
+import { RestaurantOnboardingForm } from "@/components/forms/restaurant-onboarding-form";
 import { motion } from "framer-motion";
 import {
   UtensilsCrossed,
@@ -49,9 +50,7 @@ export default function RestaurantsPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
             >
-              Join our network of restaurants, dairies, bakeries, and hotels
-              making a difference. Your surplus food can feed families, support
-              animals, and create compost.
+              As a restaurant owner, chef, or food business manager, you know the challenge of managing surplus food. Let's turn that challenge into opportunity—reduce waste, save on disposal costs, improve your brand reputation, and get recognized as a Waste-Free Partner. Simple pickup scheduling that works around your operations.
             </motion.p>
             <motion.div
               className="flex flex-col sm:flex-row gap-4 justify-center"
@@ -98,28 +97,28 @@ export default function RestaurantsPage() {
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {[
             {
-              icon: Heart,
-              title: "Make a Real Impact",
-              description:
-                "Your surplus food feeds orphanages, supports animal shelters, and creates compost—making a tangible difference in your community.",
-            },
-            {
               icon: Leaf,
-              title: "Reduce Food Waste",
+              title: "Reduce Waste & Save Costs",
               description:
-                "Minimize your environmental footprint by ensuring surplus food is put to its best use instead of ending up in landfills.",
-            },
-            {
-              icon: Calendar,
-              title: "Flexible Scheduling",
-              description:
-                "We work around your schedule. Set up regular pickups or call us when you have surplus food available.",
+                "Minimize your food waste and reduce disposal costs. Instead of paying for waste management, your surplus food creates positive impact while saving you money.",
             },
             {
               icon: Award,
-              title: "Recognition & Branding",
+              title: "Waste-Free Partner Recognition",
               description:
-                "Get recognized for your contribution to social impact. We highlight partner businesses in our communications and reports.",
+                "Get recognized as a Waste-Free Partner. We highlight your business in our communications, reports, and social media—boosting your brand reputation as a socially responsible establishment.",
+            },
+            {
+              icon: Heart,
+              title: "Make a Real Impact",
+              description:
+                "Your surplus food feeds orphanages, supports animal shelters, and creates compost—making a tangible difference in your community. See the faces and stories of those you're helping.",
+            },
+            {
+              icon: Calendar,
+              title: "Simple Pickup Scheduling",
+              description:
+                "We work around your schedule, not the other way around. Set up regular pickups that fit your operations, or call us when you have surplus food. No disruption to your daily workflow.",
             },
             {
               icon: Users,
@@ -264,6 +263,19 @@ export default function RestaurantsPage() {
             </motion.div>
           ))}
         </StaggerContainer>
+      </Section>
+
+      {/* Restaurant Onboarding Form Section */}
+      <Section variant="default" id="restaurant-form">
+        <ScrollReveal>
+          <SectionHeader
+            title="Join Our Food Rescue Network"
+            description="Fill out the form below and we'll contact you within 24 hours to customize a collection schedule that fits your operations."
+          />
+        </ScrollReveal>
+        <div className="max-w-3xl mx-auto">
+          <RestaurantOnboardingForm />
+        </div>
       </Section>
 
       {/* CTA Section */}
