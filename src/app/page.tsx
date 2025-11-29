@@ -14,6 +14,7 @@ import { Counter } from "@/components/animations/counter";
 import { TestimonialsSection } from "@/components/devComponents/testimonials-with-marquee";
 import { motion } from "framer-motion";
 import { ArrowRight, Users, Building2, Heart, TrendingUp, Package, Search, Leaf } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   return (
@@ -22,12 +23,12 @@ export default function Home() {
       <Section variant="default" className="pt-0 pb-0 relative overflow-hidden min-h-[650px] md:min-h-[750px] flex items-center">
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
-          <Image
+        <Image
             src="/images/hero-image.jpg"
             alt="Bhamasha Trust Hero"
             fill
             className="object-cover"
-            priority
+          priority
             quality={90}
           />
           {/* Moderate overlay for better text readability */}
@@ -36,9 +37,9 @@ export default function Home() {
 
         {/* Content */}
         <div className="relative z-10 w-full">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-36">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
             <motion.div
-              className="space-y-8 text-center md:text-right"
+              className="space-y-6 text-center md:text-right"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
@@ -89,7 +90,7 @@ export default function Home() {
                   <Button
                     asChild
                     size="lg"
-                    className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white shadow-xl hover:shadow-2xl transition-all duration-300 text-base md:text-lg font-semibold px-8 md:px-10 py-6 md:py-7 rounded-lg"
+                    className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white shadow-xl hover:shadow-2xl transition-all duration-300 text-base md:text-lg font-semibold px-8 md:px-10 py-5 md:py-6 rounded-lg"
                   >
                     <Link href="/csr">Partner in CSR</Link>
                   </Button>
@@ -102,7 +103,7 @@ export default function Home() {
                   <Button
                     asChild
                     size="lg"
-                    className="bg-white/10 backdrop-blur-md border-2 border-white/30 text-white hover:bg-white/20 hover:border-white/50 transition-all duration-300 text-base md:text-lg font-semibold px-8 md:px-10 py-6 md:py-7 rounded-lg shadow-xl hover:shadow-2xl"
+                    className="bg-white/10 backdrop-blur-md border-2 border-white/30 text-white hover:bg-white/20 hover:border-white/50 transition-all duration-300 text-base md:text-lg font-semibold px-8 md:px-10 py-5 md:py-6 rounded-lg shadow-xl hover:shadow-2xl"
                   >
                     <Link href="/restaurants">For Restaurants</Link>
                   </Button>
@@ -122,7 +123,7 @@ export default function Home() {
             tagline="Process"
           />
         </ScrollReveal>
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 relative z-10 py-6 max-w-7xl mx-auto">
           {[
             {
               step: "1",
@@ -130,7 +131,6 @@ export default function Home() {
               description:
                 "We collect surplus food from partner restaurants, dairies, bakeries, and hotels on a regular schedule.",
               icon: Package,
-              image: "/images/food.png",
             },
             {
               step: "2",
@@ -138,7 +138,6 @@ export default function Home() {
               description:
                 "Food is carefully classified: safe for humans, safe for animals, or suitable for composting.",
               icon: Search,
-              image: "/images/phases.jpg",
             },
             {
               step: "3",
@@ -146,49 +145,41 @@ export default function Home() {
               description:
                 "Food reaches orphanages, animal shelters, or becomes compost—all with transparent reporting.",
               icon: Leaf,
-              image: "/images/feeding-animals.png",
             },
-          ].map((item) => {
-            const Icon = item.icon;
+          ].map((feature, index) => {
+            const Icon = feature.icon;
             return (
-              <motion.div
-                key={item.step}
-                whileHover={{ scale: 1.02, y: -2 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
+              <div
+                key={feature.step}
+                className={cn(
+                  "flex flex-col border-r py-6 relative group/feature",
+                  index === 0 && "border-l",
+                  index < 3 && "md:border-b"
+                )}
               >
-                <Card className="border-2 hover:border-[var(--bhamasha-primary-vibrant)] transition-all duration-300 h-full group/card relative overflow-hidden">
-                  <div className="absolute inset-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 z-0">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      className="object-cover opacity-10"
-                    />
-                  </div>
-                  <CardHeader className="relative z-10">
-                    <motion.div
-                      className="mb-4"
-                      whileHover={{ rotate: 5 }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                    >
-                      <Icon className="h-12 w-12 text-[var(--bhamasha-primary-vibrant)]" />
-                    </motion.div>
-                    <CardTitle className="text-2xl">{item.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="relative z-10">
-                    <CardDescription className="text-base">
-                      {item.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                {index < 3 && (
+                  <div className="opacity-0 group-hover/feature:opacity-100 transition duration-200 absolute inset-0 h-full w-full bg-gradient-to-t from-[var(--bhamasha-primary-soft)] to-transparent pointer-events-none" />
+                )}
+                <div className="mb-4 relative z-10 px-6 text-[var(--bhamasha-primary-vibrant)]">
+                  <Icon className="h-8 w-8" />
+                </div>
+                <div className="text-lg font-bold mb-2 relative z-10 px-6">
+                  <div className="absolute left-0 inset-y-0 h-6 group-hover/feature:h-8 w-1 rounded-tr-full rounded-br-full bg-neutral-300 group-hover/feature:bg-[var(--bhamasha-primary-vibrant)] transition-all duration-200 origin-center" />
+                  <span className="group-hover/feature:translate-x-2 transition duration-200 inline-block text-foreground">
+                    {feature.title}
+                  </span>
+                </div>
+                <p className="text-sm text-muted-foreground max-w-xs relative z-10 px-6">
+                  {feature.description}
+                </p>
+              </div>
             );
           })}
-        </StaggerContainer>
+        </div>
       </Section>
 
       {/* Storytelling Section with Images */}
-      <Section variant="default" className="py-16 md:py-24">
+      <Section variant="default" className="py-12 md:py-16">
         <ScrollReveal>
           <SectionHeader
             title="Our Impact Stories"
@@ -197,7 +188,7 @@ export default function Home() {
           />
         </ScrollReveal>
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <ScrollReveal>
               <motion.div 
                 className="relative h-64 md:h-80 rounded-2xl overflow-hidden group"
@@ -252,7 +243,7 @@ export default function Home() {
             align="left"
           />
         </ScrollReveal>
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           <motion.div
             whileHover={{ scale: 1.02, y: -2 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
@@ -302,7 +293,7 @@ export default function Home() {
             </Card>
           </motion.div>
         </StaggerContainer>
-        <ScrollReveal delay={0.2} className="mt-8 text-center">
+        <ScrollReveal delay={0.2} className="mt-6 text-center">
           <motion.div
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
@@ -332,7 +323,7 @@ export default function Home() {
             align="left"
           />
         </ScrollReveal>
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           <motion.div
             whileHover={{ scale: 1.02, y: -2 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
@@ -382,7 +373,7 @@ export default function Home() {
             </Card>
           </motion.div>
         </StaggerContainer>
-        <ScrollReveal delay={0.2} className="mt-8 text-center">
+        <ScrollReveal delay={0.2} className="mt-6 text-center">
           <motion.div
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
@@ -411,7 +402,7 @@ export default function Home() {
             tagline="Impact"
           />
         </ScrollReveal>
-        <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+        <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           {[
             { number: 10000, suffix: "+", label: "Meals Donated" },
             { number: 500, suffix: "+", label: "Animals Fed" },
@@ -505,7 +496,7 @@ export default function Home() {
           />
         </ScrollReveal>
         <ScrollReveal delay={0.1}>
-          <div className="max-w-3xl mx-auto space-y-6 text-center">
+          <div className="max-w-3xl mx-auto space-y-4 text-center">
             <p className="text-lg text-muted-foreground leading-relaxed">
               Bhamasha Trust is dedicated to rescuing surplus food and ensuring it
               reaches those who need it most. We work with restaurants, dairies,
