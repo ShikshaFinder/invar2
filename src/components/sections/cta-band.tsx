@@ -64,8 +64,11 @@ export function CTABand({
             <Button
               asChild
               size="lg"
-              variant={isDark ? "secondary" : "default"}
-              className="min-w-[200px]"
+              variant={hasGradient ? "default" : isDark ? "secondary" : "default"}
+              className={cn(
+                "min-w-[200px]",
+                hasGradient && "bg-white text-[var(--bhamasha-primary-vibrant)] hover:bg-white/90 shadow-xl hover:shadow-2xl font-semibold"
+              )}
             >
               <Link href={primaryAction.href}>{primaryAction.label}</Link>
             </Button>
@@ -74,10 +77,14 @@ export function CTABand({
             <Button
               asChild
               size="lg"
-              variant={isDark ? "outline" : "outline"}
+              variant="outline"
               className={cn(
                 "min-w-[200px]",
-                isDark && "border-white/20 text-white hover:bg-white/10"
+                hasGradient 
+                  ? "border-2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:border-white/50 backdrop-blur-sm font-semibold"
+                  : isDark 
+                  ? "border-white/20 text-white hover:bg-white/10"
+                  : ""
               )}
             >
               <Link href={secondaryAction.href}>{secondaryAction.label}</Link>
