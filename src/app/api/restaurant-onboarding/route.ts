@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     } = parsed.data;
 
     // Save to database
-    const request = await prisma.restaurantOnboardingRequest.create({
+    const onboardingRequest = await prisma.restaurantOnboardingRequest.create({
       data: {
         businessName,
         businessType,
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         message: "Thank you for your interest! We'll contact you within 24 hours to discuss a collection schedule that works for you.",
-        id: request.id,
+        id: onboardingRequest.id,
       },
       { status: 201 }
     );
