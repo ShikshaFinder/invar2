@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,11 +27,50 @@ export default function ContactPage() {
     message: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement form submission in Phase 2
-    console.log("Form submitted:", formData);
-    alert("Thank you for your message! We'll get back to you soon.");
+    setIsSubmitting(true);
+    setSubmitError(null);
+    setSubmitSuccess(false);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to submit form");
+      }
+
+      setSubmitSuccess(true);
+      setFormData({
+        name: "",
+        email: "",
+        organization: "",
+        messageType: "",
+        message: "",
+      });
+
+      // Reset success message after 5 seconds
+      setTimeout(() => setSubmitSuccess(false), 5000);
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      setSubmitError(
+        error instanceof Error ? error.message : "Failed to submit form. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (
@@ -144,12 +184,25 @@ export default function ContactPage() {
                     />
                   </div>
 
+                  {submitError && (
+                    <Alert variant="destructive">
+                      <AlertDescription>{submitError}</AlertDescription>
+                    </Alert>
+                  )}
+                  {submitSuccess && (
+                    <Alert className="bg-green-50 border-green-200 text-green-800">
+                      <AlertDescription>
+                        Thank you for your message! We'll get back to you soon.
+                      </AlertDescription>
+                    </Alert>
+                  )}
                   <Button
                     type="submit"
                     size="lg"
-                    className="w-full bg-[var(--bhamasha-primary)] hover:bg-[var(--bhamasha-primary-dark)] text-white"
+                    disabled={isSubmitting}
+                    className="w-full bg-[var(--bhamasha-primary)] hover:bg-[var(--bhamasha-primary-dark)] text-white disabled:opacity-50"
                   >
-                    Send Message
+                    {isSubmitting ? "Sending..." : "Send Message"}
                   </Button>
                 </form>
               </CardContent>
@@ -229,7 +282,7 @@ export default function ContactPage() {
                   <Button
                     asChild
                     variant="outline"
-                    className="w-full"
+                    className="w-full border-[var(--bhamasha-primary-vibrant)] text-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-soft)] hover:border-[var(--bhamasha-primary-vibrant)]"
                   >
                     <a href="mailto:contact@bhamashatrust.org">
                       Email Us Directly

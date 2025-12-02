@@ -75,7 +75,12 @@ export default function CSRPage() {
                 whileTap={{ scale: 0.98 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
               >
-                <Button asChild size="lg" variant="outline">
+                <Button 
+                  asChild 
+                  size="lg" 
+                  variant="outline"
+                  className="border-[var(--bhamasha-primary-vibrant)] text-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-soft)] hover:border-[var(--bhamasha-primary-vibrant)] font-semibold"
+                >
                   <Link href="/#impact">View Our Impact</Link>
                 </Button>
               </motion.div>

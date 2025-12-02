@@ -79,12 +79,12 @@ export function CTABand({
               size="lg"
               variant="outline"
               className={cn(
-                "min-w-[200px]",
+                "min-w-[200px] font-semibold",
                 hasGradient 
-                  ? "border-2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:border-white/50 backdrop-blur-sm font-semibold"
+                  ? "border-2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:border-white/50 backdrop-blur-sm"
                   : isDark 
                   ? "border-white/20 text-white hover:bg-white/10"
-                  : ""
+                  : "border-[var(--bhamasha-primary-vibrant)] text-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-soft)] hover:border-[var(--bhamasha-primary-vibrant)]"
               )}
             >
               <Link href={secondaryAction.href}>{secondaryAction.label}</Link>

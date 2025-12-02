@@ -76,7 +76,12 @@ export default function RestaurantsPage() {
                 whileTap={{ scale: 0.98 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
               >
-                <Button asChild size="lg" variant="outline">
+                <Button 
+                  asChild 
+                  size="lg" 
+                  variant="outline"
+                  className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] hover:border-[var(--bhamasha-accent-vibrant)] font-semibold"
+                >
                   <Link href="/#how-it-works">How It Works</Link>
                 </Button>
               </motion.div>

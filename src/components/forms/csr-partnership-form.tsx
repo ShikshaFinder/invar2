@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const csrFormSchema = z.object({
   companyName: z.string().min(2, "Company name is required"),
@@ -51,11 +53,43 @@ export function CSRPartnershipForm() {
     },
   });
 
-  const onSubmit = (data: CSRFormValues) => {
-    console.log("CSR Partnership Form Data:", data);
-    // TODO: Implement API call
-    alert("Thank you for your interest! We'll get back to you within 24 hours.");
-    form.reset();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  const onSubmit = async (data: CSRFormValues) => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+    setSubmitSuccess(false);
+
+    try {
+      const response = await fetch("/api/csr-partnership", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to submit form");
+      }
+
+      setSubmitSuccess(true);
+      form.reset();
+
+      // Reset success message after 5 seconds
+      setTimeout(() => setSubmitSuccess(false), 5000);
+    } catch (error) {
+      console.error("Error submitting CSR partnership form:", error);
+      setSubmitError(
+        error instanceof Error ? error.message : "Failed to submit form. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const budgetRange = form.watch("csrBudgetRange");
@@ -202,12 +236,25 @@ export function CSRPartnershipForm() {
               )}
             />
 
+            {submitError && (
+              <Alert variant="destructive">
+                <AlertDescription>{submitError}</AlertDescription>
+              </Alert>
+            )}
+            {submitSuccess && (
+              <Alert className="bg-green-50 border-green-200 text-green-800">
+                <AlertDescription>
+                  Thank you for your interest! We'll get back to you within 24 hours.
+                </AlertDescription>
+              </Alert>
+            )}
             <Button
               type="submit"
               size="lg"
-              className="w-full bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white"
+              disabled={isSubmitting}
+              className="w-full bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white disabled:opacity-50"
             >
-              Submit Partnership Inquiry
+              {isSubmitting ? "Submitting..." : "Submit Partnership Inquiry"}
             </Button>
           </form>
         </Form>

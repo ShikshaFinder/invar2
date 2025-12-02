@@ -303,6 +303,7 @@ export default function UploadFoodPage() {
                     size="lg"
                     onClick={() => form.reset()}
                     disabled={isSubmitting}
+                    className="border-[var(--bhamasha-primary-vibrant)] text-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-soft)] hover:border-[var(--bhamasha-primary-vibrant)]"
                   >
                     Reset
                   </Button>

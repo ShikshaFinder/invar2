@@ -306,7 +306,7 @@ export default function Home() {
               asChild
               size="lg"
               variant="outline"
-              className="border-[var(--bhamasha-blue)] text-[var(--bhamasha-blue)] hover:bg-[var(--bhamasha-blue-soft)]"
+              className="border-[var(--bhamasha-primary-vibrant)] text-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-soft)] hover:border-[var(--bhamasha-primary-vibrant)] font-semibold"
             >
               <Link href="/csr">
                 Learn More About CSR Partnership
@@ -518,6 +518,7 @@ export default function Home() {
                 asChild
                 size="lg"
                 variant="outline"
+                className="border-[var(--bhamasha-primary-vibrant)] text-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-soft)] hover:border-[var(--bhamasha-primary-vibrant)] font-semibold"
               >
                 <Link href="/about">
                   Learn More About Us

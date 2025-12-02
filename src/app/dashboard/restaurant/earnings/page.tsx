@@ -212,6 +212,7 @@ export default function EarningsPage() {
                     <Button
                       variant="outline"
                       onClick={() => setIsWithdrawDialogOpen(false)}
+                      className="border-border hover:bg-muted"
                     >
                       Cancel
                     </Button>
@@ -250,7 +251,11 @@ export default function EarningsPage() {
                   Track all your earnings from food donations
                 </CardDescription>
               </div>
-              <Button variant="outline" size="sm">
+              <Button 
+                variant="outline" 
+                size="sm"
+                className="border-[var(--bhamasha-primary-vibrant)] text-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-soft)] hover:border-[var(--bhamasha-primary-vibrant)]"
+              >
                 <Download className="mr-2 size-4" />
                 Export
               </Button>
