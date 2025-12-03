@@ -41,13 +41,15 @@ const settingsFormSchema = z.object({
   city: z.string().min(2, "City must be at least 2 characters"),
   operatingHoursOpen: z.string().min(1, "Please specify opening time"),
   operatingHoursClose: z.string().min(1, "Please specify closing time"),
+  logoUrl: z.string().optional(),
 });
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
 export default function RestaurantSettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
@@ -67,38 +69,82 @@ export default function RestaurantSettingsPage() {
   const onSubmit = async (data: SettingsFormValues) => {
     setIsSaving(true);
     
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
-    console.log("Settings form data:", data);
-    if (logoFile) {
-      console.log("Logo file:", logoFile.name);
+    try {
+      // Simulate API call - in production, send data including logoUrl to your API
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      
+      console.log("Settings form data:", data);
+      if (data.logoUrl) {
+        console.log("Logo URL:", data.logoUrl);
+      }
+      
+      toast.success("Settings Saved", {
+        description: "Your restaurant profile has been updated successfully.",
+      });
+    } catch (error) {
+      toast.error("Failed to save settings", {
+        description: error instanceof Error ? error.message : "An error occurred",
+      });
+    } finally {
+      setIsSaving(false);
     }
-    
-    setIsSaving(false);
-    
-    toast({
-      title: "Settings Saved",
-      description: "Your restaurant profile has been updated successfully.",
-    });
   };
 
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("File too large", {
-          description: "Logo must be less than 5MB.",
-        });
-        return;
+    if (!file) return;
+
+    // Validate file
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File too large", {
+        description: "Logo must be less than 5MB.",
+      });
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      toast.error("Invalid file type", {
+        description: "Please upload an image file.",
+      });
+      return;
+    }
+
+    setIsUploadingLogo(true);
+    try {
+      // Create preview
+      const previewUrl = URL.createObjectURL(file);
+      setLogoPreview(previewUrl);
+
+      // Upload to Azure
+      const formData = new FormData();
+      formData.append("files", file);
+
+      const response = await fetch("/api/upload/image", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to upload logo");
       }
-      if (!file.type.startsWith("image/")) {
-        toast.error("Invalid file type", {
-          description: "Please upload an image file.",
-        });
-        return;
-      }
-      setLogoFile(file);
+
+      const data = await response.json();
+      const logoUrl = data.urls[0]; // Get first URL
+
+      // Update form with logo URL
+      form.setValue("logoUrl", logoUrl);
+
+      toast.success("Logo uploaded successfully");
+    } catch (error) {
+      console.error("Error uploading logo:", error);
+      toast.error("Failed to upload logo", {
+        description: error instanceof Error ? error.message : "An error occurred",
+      });
+      setLogoPreview(null);
+    } finally {
+      setIsUploadingLogo(false);
+      // Reset input
+      e.target.value = "";
     }
   };
 
@@ -131,11 +177,15 @@ export default function RestaurantSettingsPage() {
                   <FormLabel>Restaurant Logo</FormLabel>
                   <div className="flex items-center gap-6">
                     <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-border bg-muted flex items-center justify-center">
-                      {logoFile ? (
+                      {logoPreview || form.watch("logoUrl") ? (
                         <img
-                          src={URL.createObjectURL(logoFile)}
+                          src={logoPreview || form.watch("logoUrl") || ""}
                           alt="Logo preview"
                           className="w-full h-full object-cover"
+                          onError={(e) => {
+                            // Fallback if image fails to load
+                            e.currentTarget.style.display = "none";
+                          }}
                         />
                       ) : (
                         <SettingsIcon className="size-8 text-muted-foreground" />
@@ -148,17 +198,28 @@ export default function RestaurantSettingsPage() {
                         onChange={handleLogoUpload}
                         className="hidden"
                         id="logo-upload"
+                        disabled={isUploadingLogo}
                       />
                       <label htmlFor="logo-upload">
                         <Button
                           type="button"
                           variant="outline"
                           className="cursor-pointer"
+                          disabled={isUploadingLogo}
                           asChild
                         >
                           <span className="flex items-center gap-2">
-                            <Upload className="size-4" />
-                            Upload Logo
+                            {isUploadingLogo ? (
+                              <>
+                                <SettingsIcon className="size-4 animate-spin" />
+                                Uploading...
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="size-4" />
+                                Upload Logo
+                              </>
+                            )}
                           </span>
                         </Button>
                       </label>

@@ -31,7 +31,7 @@ import { ImageUpload } from "@/components/forms/image-upload";
 
 const uploadFormSchema = z.object({
   images: z
-    .array(z.instanceof(File))
+    .array(z.string().url("Invalid image URL"))
     .min(1, "Please upload at least one image")
     .max(5, "Maximum 5 images allowed"),
   foodType: z.string().min(1, "Please select a food type"),
@@ -70,20 +70,30 @@ export default function UploadFoodPage() {
   const onSubmit = async (data: UploadFormValues) => {
     setIsSubmitting(true);
     
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    console.log("Upload form data:", data);
-    
-    setIsSubmitting(false);
-    setIsSuccess(true);
-    
-    // Reset form after 3 seconds and redirect
-    setTimeout(() => {
-      form.reset();
-      setIsSuccess(false);
-      router.push("/dashboard/restaurant/history");
-    }, 3000);
+    try {
+      // In production, send data including imageUrls to your API
+      // Example: await fetch("/api/food-upload", { method: "POST", body: JSON.stringify(data) })
+      
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      
+      console.log("Upload form data:", data);
+      console.log("Image URLs:", data.images);
+      
+      setIsSuccess(true);
+      
+      // Reset form after 3 seconds and redirect
+      setTimeout(() => {
+        form.reset();
+        setIsSuccess(false);
+        router.push("/dashboard/restaurant/history");
+      }, 3000);
+    } catch (error) {
+      console.error("Error submitting food upload:", error);
+      // Handle error - show toast notification
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isSuccess) {
@@ -151,6 +161,7 @@ export default function UploadFoodPage() {
                           value={field.value}
                           onChange={field.onChange}
                           maxImages={5}
+                          autoUpload={true}
                         />
                       </FormControl>
                       <FormDescription>
