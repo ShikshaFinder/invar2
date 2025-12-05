@@ -26,6 +26,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const signupSchema = z.object({
   name: z
@@ -35,6 +42,9 @@ const signupSchema = z.object({
     .optional(),
   email: z.string().email("Please enter a valid email."),
   password: z.string().min(8, "Passwords must be at least 8 characters."),
+  role: z.enum(["RESTAURANT", "ADMIN"], {
+    errorMap: () => ({ message: "Please select a role." }),
+  }),
 });
 
 type SignupValues = z.infer<typeof signupSchema>;
@@ -50,6 +60,7 @@ export default function SignupPage() {
       name: undefined,
       email: "",
       password: "",
+      role: "RESTAURANT",
     },
   });
 
@@ -79,6 +90,7 @@ export default function SignupPage() {
         name: undefined,
         email: "",
         password: "",
+        role: "RESTAURANT",
       });
     } catch (error) {
       console.error(error);
@@ -118,7 +130,9 @@ export default function SignupPage() {
                         value={field.value ?? ""}
                         onChange={(event) =>
                           field.onChange(
-                            event.target.value.length ? event.target.value : undefined
+                            event.target.value.length
+                              ? event.target.value
+                              : undefined
                           )
                         }
                         placeholder="Alicia Keys"
@@ -145,6 +159,33 @@ export default function SignupPage() {
                         className="bg-slate-900/60"
                       />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Account Type</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="bg-slate-900/60">
+                          <SelectValue placeholder="Select account type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="RESTAURANT">
+                          Restaurant Owner
+                        </SelectItem>
+                        <SelectItem value="ADMIN">Administrator</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -224,4 +265,3 @@ export default function SignupPage() {
     </div>
   );
 }
-

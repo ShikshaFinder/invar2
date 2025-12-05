@@ -7,7 +7,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
 import { Upload, CheckCircle2, Loader2 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -44,7 +50,9 @@ const uploadFormSchema = z.object({
     .int("Must be a whole number")
     .min(1, "Must feed at least 1 person")
     .max(10000, "Cannot exceed 10,000 people"),
-  pickupReadyTime: z.string().min(1, "Please specify when the food will be ready"),
+  pickupReadyTime: z
+    .string()
+    .min(1, "Please specify when the food will be ready"),
   comments: z.string().optional(),
 });
 
@@ -69,20 +77,24 @@ export default function UploadFoodPage() {
 
   const onSubmit = async (data: UploadFormValues) => {
     setIsSubmitting(true);
-    
+
     try {
-      // In production, send data including imageUrls to your API
-      // Example: await fetch("/api/food-upload", { method: "POST", body: JSON.stringify(data) })
-      
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      
-      console.log("Upload form data:", data);
-      console.log("Image URLs:", data.images);
-      
+      const res = await fetch("/api/restaurant/food-upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        console.error("Upload failed:", json);
+        // TODO: show toast or map json.fieldErrors to form
+        return;
+      }
+
       setIsSuccess(true);
-      
-      // Reset form after 3 seconds and redirect
+
       setTimeout(() => {
         form.reset();
         setIsSuccess(false);
@@ -90,7 +102,7 @@ export default function UploadFoodPage() {
       }, 3000);
     } catch (error) {
       console.error("Error submitting food upload:", error);
-      // Handle error - show toast notification
+      // TODO: show toast
     } finally {
       setIsSubmitting(false);
     }
@@ -148,7 +160,10 @@ export default function UploadFoodPage() {
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
                 {/* Images Upload */}
                 <FormField
                   control={form.control}
@@ -179,7 +194,10 @@ export default function UploadFoodPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Food Type *</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select food type" />
@@ -215,7 +233,9 @@ export default function UploadFoodPage() {
                             min="0.1"
                             placeholder="e.g., 5.5"
                             {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                            onChange={(e) =>
+                              field.onChange(parseFloat(e.target.value) || 0)
+                            }
                           />
                         </FormControl>
                         <FormMessage />
@@ -236,7 +256,9 @@ export default function UploadFoodPage() {
                             min="1"
                             placeholder="e.g., 50"
                             {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                            onChange={(e) =>
+                              field.onChange(parseInt(e.target.value) || 0)
+                            }
                           />
                         </FormControl>
                         <FormMessage />
@@ -253,10 +275,7 @@ export default function UploadFoodPage() {
                     <FormItem>
                       <FormLabel>Pickup Ready Time *</FormLabel>
                       <FormControl>
-                        <Input
-                          type="datetime-local"
-                          {...field}
-                        />
+                        <Input type="datetime-local" {...field} />
                       </FormControl>
                       <FormDescription>
                         When will the food be ready for pickup?
@@ -281,7 +300,8 @@ export default function UploadFoodPage() {
                         />
                       </FormControl>
                       <FormDescription>
-                        Optional: Add any relevant information about the food donation
+                        Optional: Add any relevant information about the food
+                        donation
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

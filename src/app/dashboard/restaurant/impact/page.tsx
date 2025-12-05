@@ -1,227 +1,156 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Heart, MapPin, Users, MessageSquare, Video, Image as ImageIcon, Award } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Heart,
+  Users,
+  Calendar,
+  Package,
+  TrendingUp,
+  Loader2,
+  Eye,
+} from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Placeholder data
-const impactItems = [
-  {
-    id: "1",
-    type: "photo" as const,
-    title: "Children enjoying nutritious meals",
-    content: "Your food donation reached 25 children at the local orphanage. Thank you for making a difference!",
-    mediaUrl: "/images/hero-image.jpg",
-    location: "Ahmedabad Orphanage",
-    peopleFed: 25,
-    date: new Date("2024-01-15"),
-  },
-  {
-    id: "2",
-    type: "testimonial" as const,
-    title: "Grateful Message from NGO",
-    content: "We are incredibly grateful for your consistent donations. Your surplus food has helped us feed over 200 people this month. Your generosity is truly making a difference in our community.",
-    author: "Priya Sharma, Director",
-    organization: "Ahmedabad Food Relief",
-    date: new Date("2024-01-14"),
-  },
-  {
-    id: "3",
-    type: "impact" as const,
-    title: "Impact Update",
-    content: "Your food helped feed 54 children this week at 3 different locations in Ahmedabad.",
-    location: "Multiple Locations",
-    peopleFed: 54,
-    date: new Date("2024-01-13"),
-  },
-  {
-    id: "4",
-    type: "acknowledgment" as const,
-    title: "Certificate of Appreciation",
-    content: "In recognition of your outstanding contribution to food security and community welfare. Your donations have directly impacted 2,468 lives.",
-    organization: "Bhamasha Trust",
-    date: new Date("2024-01-12"),
-  },
-  {
-    id: "5",
-    type: "photo" as const,
-    title: "Community meal distribution",
-    content: "Your mixed meal donation was distributed to 30 families in the slum area. The food was fresh and nutritious.",
-    mediaUrl: "/images/hero-image.jpg",
-    location: "Slum Area, Ahmedabad",
-    peopleFed: 30,
-    date: new Date("2024-01-11"),
-  },
-  {
-    id: "6",
-    type: "video" as const,
-    title: "Thank you video from beneficiaries",
-    content: "Watch how your donations are bringing smiles to families in need.",
-    mediaUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ", // Placeholder
-    location: "Community Center",
-    peopleFed: 40,
-    date: new Date("2024-01-10"),
-  },
-  {
-    id: "7",
-    type: "testimonial" as const,
-    title: "Personal Story",
-    content: "As a single mother, receiving food donations has been a blessing. Thank you for helping families like mine during difficult times.",
-    author: "Anonymous Beneficiary",
-    date: new Date("2024-01-09"),
-  },
-  {
-    id: "8",
-    type: "impact" as const,
-    title: "Weekly Impact Summary",
-    content: "This week, your donations reached 234 people across 5 locations. Your consistent support is creating lasting change.",
-    location: "Ahmedabad",
-    peopleFed: 234,
-    date: new Date("2024-01-08"),
-  },
-  {
-    id: "9",
-    type: "photo" as const,
-    title: "Elderly care center meal",
-    content: "Your food donation provided warm meals to 20 elderly residents at the care center.",
-    mediaUrl: "/images/hero-image.jpg",
-    location: "Elderly Care Center",
-    peopleFed: 20,
-    date: new Date("2024-01-07"),
-  },
-];
+type DonationWithImpact = {
+  id: string;
+  createdAt: string;
+  foodType: string;
+  images: string[];
+  peopleCount: number;
+  status: string;
+  weightKg?: number | null;
+};
 
-const typeConfig = {
-  photo: {
-    icon: ImageIcon,
-    label: "Photo",
-    color: "bg-blue-100 text-blue-800 border-blue-200",
-  },
-  video: {
-    icon: Video,
-    label: "Video",
-    color: "bg-purple-100 text-purple-800 border-purple-200",
-  },
-  testimonial: {
-    icon: MessageSquare,
-    label: "Testimonial",
-    color: "bg-green-100 text-green-800 border-green-200",
-  },
-  acknowledgment: {
-    icon: Award,
-    label: "Acknowledgment",
-    color: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  },
-  impact: {
-    icon: Heart,
-    label: "Impact",
-    color: "bg-pink-100 text-pink-800 border-pink-200",
-  },
+type ImpactStats = {
+  totalDonations: number;
+  totalPeopleFed: number;
+  totalWeightKg: number;
+  verifiedDonations: number;
+  deliveredDonations: number;
 };
 
 export default function ImpactFeedPage() {
-  const allItems = impactItems;
-  const photos = impactItems.filter((item) => item.type === "photo");
-  const videos = impactItems.filter((item) => item.type === "video");
-  const testimonials = impactItems.filter((item) => item.type === "testimonial");
+  const [donations, setDonations] = useState<DonationWithImpact[]>([]);
+  const [stats, setStats] = useState<ImpactStats>({
+    totalDonations: 0,
+    totalPeopleFed: 0,
+    totalWeightKg: 0,
+    verifiedDonations: 0,
+    deliveredDonations: 0,
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const renderImpactItem = (item: typeof impactItems[0], index: number) => {
-    const config = typeConfig[item.type];
-    const Icon = config.icon;
+  useEffect(() => {
+    const loadImpactData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
 
-    return (
-      <motion.div
-        key={item.id}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: index * 0.1 }}
-      >
-        <Card className="h-full hover:shadow-lg transition-shadow duration-300 border-border/50">
-          <CardHeader>
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
-                  <Badge className={`${config.color} border`}>
-                    <Icon className="size-3 mr-1" />
-                    {config.label}
-                  </Badge>
-                </div>
-                <CardTitle className="text-lg">{item.title}</CardTitle>
-              </div>
-            </div>
-            <CardDescription>
-              {item.date.toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {item.type === "photo" && item.mediaUrl && (
-              <div className="relative w-full h-48 rounded-lg overflow-hidden bg-muted">
-                <Image
-                  src={item.mediaUrl}
-                  alt={item.title}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            )}
+        const res = await fetch("/api/restaurant/food-upload", {
+          method: "GET",
+          cache: "no-store",
+        });
 
-            {item.type === "video" && item.mediaUrl && (
-              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted">
-                <iframe
-                  src={item.mediaUrl}
-                  title={item.title}
-                  className="absolute inset-0 w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            )}
+        if (!res.ok) {
+          throw new Error("Failed to fetch donations");
+        }
 
-            <p className="text-foreground leading-relaxed">{item.content}</p>
+        const json = await res.json();
 
-            {item.location && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="size-4" />
-                <span>{item.location}</span>
-              </div>
-            )}
+        if (!json.success || !Array.isArray(json.donations)) {
+          throw new Error("Invalid response format");
+        }
 
-            {item.peopleFed && (
-              <div className="flex items-center gap-2 text-sm font-medium text-[var(--bhamasha-primary-vibrant)]">
-                <Users className="size-4" />
-                <span>{item.peopleFed} people fed</span>
-              </div>
-            )}
+        const donationsList = json.donations as DonationWithImpact[];
+        setDonations(donationsList);
 
-            {item.author && (
-              <div className="pt-2 border-t border-border/50">
-                <p className="text-sm font-medium text-foreground">{item.author}</p>
-                {item.organization && (
-                  <p className="text-xs text-muted-foreground">{item.organization}</p>
-                )}
-              </div>
-            )}
+        // Calculate stats
+        const totalPeopleFed = donationsList.reduce(
+          (sum, d) => sum + d.peopleCount,
+          0
+        );
+        const totalWeightKg = donationsList.reduce(
+          (sum, d) => sum + (d.weightKg || 0),
+          0
+        );
+        const verifiedDonations = donationsList.filter(
+          (d) => d.status === "verified"
+        ).length;
+        const deliveredDonations = donationsList.filter(
+          (d) => d.status === "delivered"
+        ).length;
 
-            {item.organization && !item.author && (
-              <div className="pt-2 border-t border-border/50">
-                <p className="text-sm font-medium text-foreground">{item.organization}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </motion.div>
-    );
+        setStats({
+          totalDonations: donationsList.length,
+          totalPeopleFed,
+          totalWeightKg,
+          verifiedDonations,
+          deliveredDonations,
+        });
+      } catch (err) {
+        console.error("[IMPACT_FETCH_ERROR]", err);
+        setError("Unable to load impact data right now.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadImpactData();
+  }, []);
+
+  const formatDate = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   };
+
+  const deliveredDonations = donations.filter(
+    (d) => d.status === "delivered" || d.status === "verified"
+  );
+
+  const recentDonations = donations.slice(0, 6);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-2">
+          <Loader2 className="size-8 animate-spin text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            Loading your impact...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <p className="text-destructive">{error}</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
+      {/* Header Card */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -234,9 +163,11 @@ export default function ImpactFeedPage() {
                 <Heart className="size-6 text-white" />
               </div>
               <div>
-                <CardTitle className="text-2xl">Your Impact Feed</CardTitle>
+                <CardTitle className="text-2xl">
+                  Your Impact Dashboard
+                </CardTitle>
                 <CardDescription>
-                  See how your donations are making a real difference in people's lives
+                  See the real difference your food donations are making
                 </CardDescription>
               </div>
             </div>
@@ -244,36 +175,346 @@ export default function ImpactFeedPage() {
         </Card>
       </motion.div>
 
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Total Donations
+              </CardTitle>
+              <Package className="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalDonations}</div>
+              <p className="text-xs text-muted-foreground">
+                All time contributions
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">People Fed</CardTitle>
+              <Users className="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-[var(--bhamasha-green)]">
+                {stats.totalPeopleFed}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Meals provided to those in need
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Food Donated
+              </CardTitle>
+              <TrendingUp className="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {stats.totalWeightKg.toFixed(1)} kg
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Total weight of surplus food
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+        >
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Successful Deliveries
+              </CardTitle>
+              <Heart className="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-[var(--bhamasha-primary-vibrant)]">
+                {stats.deliveredDonations + stats.verifiedDonations}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Delivered and verified donations
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+
+      {/* Tabs for Different Views */}
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="photos">Photos</TabsTrigger>
-          <TabsTrigger value="videos">Videos</TabsTrigger>
-          <TabsTrigger value="testimonials">Testimonials</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="all">All Donations</TabsTrigger>
+          <TabsTrigger value="delivered">Delivered</TabsTrigger>
+          <TabsTrigger value="recent">Recent</TabsTrigger>
         </TabsList>
 
+        {/* All Donations */}
         <TabsContent value="all" className="mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {allItems.map((item, index) => renderImpactItem(item, index))}
-          </div>
+          {donations.length === 0 ? (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <Eye className="size-12 mx-auto mb-4 text-muted-foreground" />
+                <h3 className="text-lg font-semibold mb-2">No donations yet</h3>
+                <p className="text-sm text-muted-foreground">
+                  Start donating surplus food to see your impact here!
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {donations.map((donation, index) => (
+                <motion.div
+                  key={donation.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.05 }}
+                >
+                  <Card className="h-full hover:shadow-lg transition-shadow duration-300">
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1">
+                          <CardTitle className="text-lg">
+                            {donation.foodType}
+                          </CardTitle>
+                          <CardDescription className="flex items-center gap-1 mt-1">
+                            <Calendar className="size-3" />
+                            {formatDate(donation.createdAt)}
+                          </CardDescription>
+                        </div>
+                        <Badge
+                          className={
+                            donation.status === "verified"
+                              ? "bg-green-100 text-green-800 border-green-200 border"
+                              : donation.status === "delivered"
+                              ? "bg-purple-100 text-purple-800 border-purple-200 border"
+                              : "bg-blue-100 text-blue-800 border-blue-200 border"
+                          }
+                        >
+                          {donation.status}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {donation.images.length > 0 && (
+                        <div className="relative w-full h-48 rounded-lg overflow-hidden bg-muted">
+                          <Image
+                            src={donation.images[0]}
+                            alt={donation.foodType}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-2">
+                          <Users className="size-4 text-muted-foreground" />
+                          <span className="font-medium">
+                            {donation.peopleCount} people fed
+                          </span>
+                        </div>
+                        {donation.weightKg && (
+                          <span className="text-muted-foreground">
+                            {donation.weightKg} kg
+                          </span>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
-        <TabsContent value="photos" className="mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {photos.map((item, index) => renderImpactItem(item, index))}
-          </div>
+        {/* Delivered Donations */}
+        <TabsContent value="delivered" className="mt-6">
+          {deliveredDonations.length === 0 ? (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <Package className="size-12 mx-auto mb-4 text-muted-foreground" />
+                <h3 className="text-lg font-semibold mb-2">
+                  No delivered donations yet
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Donations will appear here once they are delivered to
+                  beneficiaries.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {deliveredDonations.map((donation, index) => (
+                <motion.div
+                  key={donation.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.05 }}
+                >
+                  <Card className="h-full hover:shadow-lg transition-shadow duration-300">
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1">
+                          <CardTitle className="text-lg">
+                            {donation.foodType}
+                          </CardTitle>
+                          <CardDescription className="flex items-center gap-1 mt-1">
+                            <Calendar className="size-3" />
+                            {formatDate(donation.createdAt)}
+                          </CardDescription>
+                        </div>
+                        <Badge className="bg-green-100 text-green-800 border-green-200 border">
+                          {donation.status}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {donation.images.length > 0 && (
+                        <div className="relative w-full h-48 rounded-lg overflow-hidden bg-muted">
+                          <Image
+                            src={donation.images[0]}
+                            alt={donation.foodType}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
+
+                      <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                        <p className="text-sm text-green-900 font-medium flex items-center gap-2">
+                          <Heart className="size-4" />
+                          Successfully delivered to those in need!
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-2">
+                          <Users className="size-4 text-muted-foreground" />
+                          <span className="font-medium">
+                            {donation.peopleCount} people fed
+                          </span>
+                        </div>
+                        {donation.weightKg && (
+                          <span className="text-muted-foreground">
+                            {donation.weightKg} kg
+                          </span>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
-        <TabsContent value="videos" className="mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {videos.map((item, index) => renderImpactItem(item, index))}
-          </div>
-        </TabsContent>
+        {/* Recent Donations */}
+        <TabsContent value="recent" className="mt-6">
+          {recentDonations.length === 0 ? (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <Calendar className="size-12 mx-auto mb-4 text-muted-foreground" />
+                <h3 className="text-lg font-semibold mb-2">
+                  No recent donations
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Your latest donations will appear here.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {recentDonations.map((donation, index) => (
+                <motion.div
+                  key={donation.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.05 }}
+                >
+                  <Card className="h-full hover:shadow-lg transition-shadow duration-300">
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1">
+                          <CardTitle className="text-lg">
+                            {donation.foodType}
+                          </CardTitle>
+                          <CardDescription className="flex items-center gap-1 mt-1">
+                            <Calendar className="size-3" />
+                            {formatDate(donation.createdAt)}
+                          </CardDescription>
+                        </div>
+                        <Badge
+                          className={
+                            donation.status === "verified"
+                              ? "bg-green-100 text-green-800 border-green-200 border"
+                              : donation.status === "delivered"
+                              ? "bg-purple-100 text-purple-800 border-purple-200 border"
+                              : donation.status === "picked"
+                              ? "bg-blue-100 text-blue-800 border-blue-200 border"
+                              : "bg-yellow-100 text-yellow-800 border-yellow-200 border"
+                          }
+                        >
+                          {donation.status}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {donation.images.length > 0 && (
+                        <div className="relative w-full h-48 rounded-lg overflow-hidden bg-muted">
+                          <Image
+                            src={donation.images[0]}
+                            alt={donation.foodType}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
 
-        <TabsContent value="testimonials" className="mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {testimonials.map((item, index) => renderImpactItem(item, index))}
-          </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-2">
+                          <Users className="size-4 text-muted-foreground" />
+                          <span className="font-medium">
+                            {donation.peopleCount} people fed
+                          </span>
+                        </div>
+                        {donation.weightKg && (
+                          <span className="text-muted-foreground">
+                            {donation.weightKg} kg
+                          </span>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </div>
