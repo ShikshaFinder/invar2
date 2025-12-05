@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import {
   LayoutDashboard,
   Upload,
@@ -16,9 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  Sidebar,
   SidebarProvider,
-  SidebarBody,
   DesktopSidebar,
   MobileSidebar,
   SidebarLink,
@@ -74,29 +73,107 @@ export default function RestaurantDashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [notifications] = useState(3); // Placeholder notification count
+  const router = useRouter();
+  const [notifications] = useState(3);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
+  const { data: session, status } = useSession();
+
+  useEffect(() => {
+    if (status === "loading") return;
+
+    if (status === "unauthenticated") {
+      console.log("[Layout] Unauthenticated, redirecting to signin");
+      setIsRedirecting(true);
+      router.replace("/signin");
+      return;
+    }
+
+    const role = session?.user?.role;
+
+    console.log("[Layout] Session data:", {
+      role,
+      restaurantId: session?.user?.restaurantId,
+      pathname,
+    });
+
+    // If role is explicitly not RESTAURANT, redirect to admin
+    if (role && role !== "RESTAURANT") {
+      console.log(
+        "[Layout] Non-restaurant role detected, redirecting to admin"
+      );
+      setIsRedirecting(true);
+      router.replace("/dashboard/admin");
+      return;
+    }
+
+    // If role is undefined (shouldn't happen but be defensive)
+    if (!role) {
+      console.log("[Layout] Role is undefined, signing out");
+      setIsRedirecting(true);
+      router.replace("/signin");
+      return;
+    }
+
+    // Check if restaurant profile exists (except on setup page)
+    if (
+      role === "RESTAURANT" &&
+      !session?.user?.restaurantId &&
+      pathname !== "/dashboard/restaurant/setup"
+    ) {
+      console.log("[Layout] No restaurant profile, redirecting to setup");
+      setIsRedirecting(true);
+      router.replace("/dashboard/restaurant/setup");
+    }
+  }, [status, session, router, pathname]);
+
+  if (status === "loading" || isRedirecting) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">
+          {status === "loading"
+            ? "Checking authentication..."
+            : "Redirecting..."}
+        </p>
+      </div>
+    );
+  }
+
+  // Extra safety check - should never reach here if redirects work
+  if (!session || session.user?.role !== "RESTAURANT") {
+    console.log("[Layout] Safety check failed, returning null");
+    return null;
+  }
+
+  const restaurantName = session.user?.name || "Restaurant";
+  const restaurantEmail = session.user?.email || "restaurant@example.com";
+  const avatarLetter = restaurantName.charAt(0).toUpperCase();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[var(--bhamasha-primary-soft)] via-white to-[var(--bhamasha-blue-soft)]">
       <SidebarProvider>
         <div className="flex h-screen w-full">
-          {/* Desktop Sidebar */}
           <DesktopSidebar className="border-r border-border/40 bg-white/80 backdrop-blur-sm">
             <div className="flex flex-col h-full">
-              {/* Logo/Brand Section */}
               <div className="p-6 border-b border-border/40">
-                <Link href="/dashboard/restaurant" className="flex items-center gap-2">
+                <Link
+                  href="/dashboard/restaurant"
+                  className="flex items-center gap-2"
+                >
                   <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] flex items-center justify-center">
                     <Heart className="size-5 text-white" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="font-bold text-lg text-foreground">Bhamasha</span>
-                    <span className="text-xs text-muted-foreground">Restaurant Portal</span>
+                    <span className="font-bold text-lg text-foreground">
+                      Bhamasha
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      Restaurant Portal
+                    </span>
                   </div>
                 </Link>
               </div>
 
-              {/* Navigation */}
               <nav className="flex-1 p-4 space-y-2">
                 {navigationItems.map((item) => {
                   const isActive = pathname === item.href;
@@ -115,7 +192,6 @@ export default function RestaurantDashboardLayout({
                 })}
               </nav>
 
-              {/* Footer Section */}
               <div className="p-4 border-t border-border/40">
                 <Link
                   href="/"
@@ -128,17 +204,23 @@ export default function RestaurantDashboardLayout({
             </div>
           </DesktopSidebar>
 
-          {/* Mobile Sidebar */}
           <MobileSidebar>
             <div className="flex flex-col h-full p-6">
               <div className="mb-8">
-                <Link href="/dashboard/restaurant" className="flex items-center gap-2">
+                <Link
+                  href="/dashboard/restaurant"
+                  className="flex items-center gap-2"
+                >
                   <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] flex items-center justify-center">
                     <Heart className="size-5 text-white" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="font-bold text-lg text-foreground">Bhamasha</span>
-                    <span className="text-xs text-muted-foreground">Restaurant Portal</span>
+                    <span className="font-bold text-lg text-foreground">
+                      Bhamasha
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      Restaurant Portal
+                    </span>
                   </div>
                 </Link>
               </div>
@@ -176,9 +258,7 @@ export default function RestaurantDashboardLayout({
             </div>
           </MobileSidebar>
 
-          {/* Main Content Area */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            {/* Top Bar */}
             <header className="h-16 border-b border-border/40 bg-white/80 backdrop-blur-sm flex items-center justify-between px-4 md:px-6 z-10">
               <div className="flex items-center gap-4">
                 <h1 className="text-xl font-semibold text-foreground">
@@ -187,7 +267,6 @@ export default function RestaurantDashboardLayout({
               </div>
 
               <div className="flex items-center gap-4">
-                {/* Notifications */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -221,7 +300,6 @@ export default function RestaurantDashboardLayout({
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                {/* User Menu */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -229,43 +307,49 @@ export default function RestaurantDashboardLayout({
                       className="flex items-center gap-2 hover:bg-[var(--bhamasha-primary-soft)]"
                     >
                       <Avatar className="size-8">
-                        <AvatarImage src="/images/hero-image.jpg" alt="Restaurant" />
-                        <AvatarFallback>R</AvatarFallback>
+                        <AvatarImage
+                          src="/images/hero-image.jpg"
+                          alt={restaurantName}
+                        />
+                        <AvatarFallback>{avatarLetter}</AvatarFallback>
                       </Avatar>
                       <span className="hidden md:inline-block font-medium">
-                        Restaurant Name
+                        {restaurantName}
                       </span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>
                       <div className="flex flex-col">
-                        <span>Restaurant Name</span>
+                        <span>{restaurantName}</span>
                         <span className="text-xs text-muted-foreground font-normal">
-                          restaurant@example.com
+                          {restaurantEmail}
                         </span>
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link href="/dashboard/restaurant/settings" className="flex items-center gap-2">
+                      <Link
+                        href="/dashboard/restaurant/settings"
+                        className="flex items-center gap-2"
+                      >
                         <User className="size-4" />
                         <span>Profile Settings</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/" className="flex items-center gap-2 text-destructive">
-                        <LogOut className="size-4" />
-                        <span>Sign Out</span>
-                      </Link>
+                    <DropdownMenuItem
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      className="text-destructive flex items-center gap-2 cursor-pointer"
+                    >
+                      <LogOut className="size-4" />
+                      <span>Sign Out</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             </header>
 
-            {/* Page Content */}
             <main className="flex-1 overflow-y-auto p-4 md:p-6">
               {children}
             </main>

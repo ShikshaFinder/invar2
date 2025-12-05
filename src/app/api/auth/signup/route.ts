@@ -24,6 +24,7 @@ const signupSchema = z.object({
   name: nameField,
   email: z.string().email(),
   password: z.string().min(8).max(72),
+  role: z.enum(["RESTAURANT", "ADMIN"]).default("RESTAURANT"),
 });
 
 export async function POST(request: Request) {
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
 
     const email = parsed.data.email.toLowerCase();
     const name = parsed.data.name ?? null;
+    const role = parsed.data.role;
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
 
@@ -57,10 +59,13 @@ export async function POST(request: Request) {
         email,
         name,
         passwordHash,
+        role,
       },
     });
 
-    await prisma.emailVerificationToken.deleteMany({ where: { userId: user.id } });
+    await prisma.emailVerificationToken.deleteMany({
+      where: { userId: user.id },
+    });
 
     const token = generateToken();
     const tokenHash = hashToken(token);
@@ -90,4 +95,3 @@ export async function POST(request: Request) {
     );
   }
 }
-

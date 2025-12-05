@@ -1,95 +1,100 @@
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import bcrypt from "bcryptjs";
+// lib/auth.ts
+import NextAuth from "next-auth";
 import type { NextAuthOptions } from "next-auth";
-import Credentials from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
-
-import { prisma } from "@/lib/prisma";
-
-const googleClientId = process.env.GOOGLE_CLIENT_ID;
-const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
-
-if (!googleClientId || !googleClientSecret) {
-  console.warn(
-    "[auth] GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is not configured. Google sign-in will be disabled."
-  );
-}
+import CredentialsProvider from "next-auth/providers/credentials";
+import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import { prisma } from "./prisma";
+import { compare } from "bcryptjs";
 
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma as any),
+  adapter: PrismaAdapter(prisma),
   session: {
     strategy: "jwt",
   },
-  pages: {
-    signIn: "/signin",
-  },
   providers: [
-    Credentials({
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+    }),
+    CredentialsProvider({
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "email" },
+        email: { label: "Email", type: "text" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials.password) {
-          throw new Error("Please provide both email and password.");
-        }
+        if (!credentials?.email || !credentials?.password) return null;
 
-        const email = credentials.email.toLowerCase();
-        const user = await prisma.user.findUnique({ where: { email } });
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email },
+        });
 
-        if (!user || !user.passwordHash) {
-          throw new Error("Incorrect email or password.");
-        }
+        if (!user?.passwordHash) return null;
 
-        const isValid = await bcrypt.compare(
-          credentials.password,
-          user.passwordHash
-        );
-
-        if (!isValid) {
-          throw new Error("Incorrect email or password.");
-        }
-
-        if (!user.emailVerified) {
-          throw new Error("Please verify your email before signing in.");
-        }
+        const ok = await compare(credentials.password, user.passwordHash);
+        if (!ok) return null;
 
         return {
           id: user.id,
+          name: user.name ?? "User",
           email: user.email,
-          name: user.name,
         };
       },
     }),
-    ...(googleClientId && googleClientSecret
-      ? [
-          GoogleProvider({
-            clientId: googleClientId,
-            clientSecret: googleClientSecret,
-            allowDangerousEmailAccountLinking: true,
-          }),
-        ]
-      : []),
   ],
   callbacks: {
-    async session({ session, token }) {
-      if (session.user && token.sub) {
-        session.user.id = token.sub;
+    async jwt({ token, user, trigger }) {
+      // When user logs in for the first time, attach role and ids
+      if (user?.email) {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: user.email },
+          include: {
+            restaurants: { take: 1 },
+          },
+        });
+
+        if (dbUser) {
+          token.id = dbUser.id;
+          token.role = dbUser.role;
+          token.restaurantId = dbUser.restaurants[0]?.id;
+        }
       }
 
+      // Update token when session is updated (e.g., after restaurant setup)
+      if (trigger === "update" && token.id) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          include: {
+            restaurants: { take: 1 },
+          },
+        });
+
+        if (dbUser) {
+          token.role = dbUser.role;
+          token.restaurantId = dbUser.restaurants[0]?.id;
+        }
+      }
+
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.role = token.role;
+        session.user.restaurantId = token.restaurantId;
+      }
       return session;
     },
   },
   events: {
-    async linkAccount({ user }) {
-      if (!user.emailVerified) {
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { emailVerified: new Date() },
-        });
-      }
-    },
+    // Restaurant creation moved to dedicated profile setup flow
+    // Users will complete restaurant details after signup
   },
+  pages: {
+    signIn: "/signin", // your own login page
+  },
+  secret: process.env.NEXTAUTH_SECRET,
 };
 
+export const auth = NextAuth(authOptions);
