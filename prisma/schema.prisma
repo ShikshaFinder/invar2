@@ -14,6 +14,7 @@ datasource db {
 enum UserRole {
   RESTAURANT
   ADMIN
+  CSR
 }
 
 model User {
@@ -26,6 +27,10 @@ model User {
   updatedAt            DateTime @updatedAt
 
   role                 UserRole @default(RESTAURANT)
+
+  // Restaurant relation
+  csrPartnerId         String?
+  csrPartner           CSRPartner? @relation(fields: [csrPartnerId], references: [id], onDelete: Cascade)
 
   accounts             Account[]
   sessions             Session[]
@@ -160,6 +165,7 @@ model Restaurant {
   owner     User     @relation("UserRestaurants", fields: [ownerId], references: [id], onDelete: Cascade)
 
   donations FoodDonation[]
+  payments  RestaurantPayment[]
 
   @@index([email])
   @@index([ownerId])
@@ -183,6 +189,93 @@ model FoodDonation {
   @@index([status])
   @@index([createdAt])
   @@index([restaurantId])
+}
+
+model CSRPartner {
+  id                  String   @id @default(cuid()) @map("_id")
+  companyName         String
+  contactPersonName   String
+  contactEmail        String   @unique
+  contactPhone        String
+  city                String
+  totalSpent          Float    @default(0)  // Total amount spent by CSR partner
+  status              String   @default("active") // active, inactive, paused
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  impactVideos        ImpactVideo[]
+  payments            CSRPayment[]
+  users               User[]
+  restaurantPayments  RestaurantPayment[]  // Payments funded by this CSR
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ImpactVideo {
+  id                String      @id @default(cuid()) @map("_id")
+  title             String
+  description       String?
+  videoUrl          String
+  thumbnailUrl      String?
+  duration          Int?        // in seconds
+  peopleImpacted    Int?
+  mealsServed       Int?
+  status            String      @default("draft") // draft, published, archived
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  csrPartnerId      String
+  csrPartner        CSRPartner  @relation(fields: [csrPartnerId], references: [id], onDelete: Cascade)
+
+  @@index([csrPartnerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model RestaurantPayment {
+  id                String      @id @default(cuid()) @map("_id")
+  amount            Float
+  paymentDate       DateTime
+  paymentMethod     String      // bank_transfer, upi, cash, cheque
+  transactionRef    String?
+  description       String?
+  status            String      @default("pending") // pending, completed, failed
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  restaurantId      String
+  restaurant        Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  // CSR fund tracking
+  csrPartnerId      String?
+  csrPartner        CSRPartner? @relation(fields: [csrPartnerId], references: [id], onDelete: SetNull)
+  csrPaymentId      String?     // Link to the CSR withdrawal payment
+
+  @@index([restaurantId])
+  @@index([csrPartnerId])
+  @@index([status])
+  @@index([paymentDate])
+}
+
+model CSRPayment {
+  id                String      @id @default(cuid()) @map("_id")
+  amount            Float
+  paymentDate       DateTime
+  paymentMethod     String      // bank_transfer, upi, cheque
+  transactionRef    String?
+  description       String?
+  paymentType       String      @default("deposit") // deposit, withdrawal
+  status            String      @default("pending") // pending, completed, failed
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  csrPartnerId      String
+  csrPartner        CSRPartner  @relation(fields: [csrPartnerId], references: [id], onDelete: Cascade)
+
+  @@index([csrPartnerId])
+  @@index([status])
+  @@index([paymentDate])
 }
 
 

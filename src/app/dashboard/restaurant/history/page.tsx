@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { jsPDF } from "jspdf";
 import {
   Calendar,
   UtensilsCrossed,
   Eye,
   MoreHorizontal,
   Info,
+  Download,
 } from "lucide-react";
 import {
   Card,
@@ -108,6 +110,8 @@ export default function DonationHistoryPage() {
   const [donations, setDonations] = useState<Donation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [restaurantName, setRestaurantName] =
+    useState<string>("Your Restaurant");
 
   const [selectedDonation, setSelectedDonation] = useState<Donation | null>(
     null
@@ -136,6 +140,19 @@ export default function DonationHistoryPage() {
         }
 
         setDonations(json.donations);
+
+        // Fetch restaurant name for receipts
+        try {
+          const settingsRes = await fetch("/api/restaurant/settings");
+          if (settingsRes.ok) {
+            const settingsJson = await settingsRes.json();
+            if (settingsJson.success && settingsJson.restaurant?.name) {
+              setRestaurantName(settingsJson.restaurant.name);
+            }
+          }
+        } catch (e) {
+          console.error("[RESTAURANT_NAME_FETCH_ERROR]", e);
+        }
       } catch (err) {
         console.error("[DONATION_HISTORY_FETCH_ERROR]", err);
         setError("Unable to load donation history right now.");
@@ -155,6 +172,144 @@ export default function DonationHistoryPage() {
   const closeDetails = () => {
     setIsDetailsOpen(false);
     setSelectedDonation(null);
+  };
+
+  const generateReceipt = (donation: Donation) => {
+    const doc = new jsPDF();
+
+    // Header - Company/Restaurant Name
+    doc.setFontSize(22);
+    doc.setTextColor(40, 167, 69);
+    doc.text("Bhamasha Food Donation", 105, 20, { align: "center" });
+
+    doc.setFontSize(16);
+    doc.setTextColor(60, 60, 60);
+    doc.text(restaurantName, 105, 30, { align: "center" });
+
+    // Receipt Title
+    doc.setFontSize(14);
+    doc.setTextColor(0, 0, 0);
+    doc.text("Donation Receipt", 105, 45, { align: "center" });
+
+    // Horizontal line
+    doc.setDrawColor(200, 200, 200);
+    doc.line(20, 50, 190, 50);
+
+    // Donation Details
+    let yPos = 65;
+    doc.setFontSize(11);
+    doc.setTextColor(80, 80, 80);
+
+    // Receipt ID
+    doc.text("Receipt ID:", 20, yPos);
+    doc.setTextColor(0, 0, 0);
+    doc.text(donation.id.substring(0, 12).toUpperCase(), 70, yPos);
+    yPos += 10;
+
+    // Date
+    const { date, time } = formatDateTime(donation.createdAt);
+    doc.setTextColor(80, 80, 80);
+    doc.text("Date & Time:", 20, yPos);
+    doc.setTextColor(0, 0, 0);
+    doc.text(`${date} at ${time}`, 70, yPos);
+    yPos += 10;
+
+    // Food Type
+    doc.setTextColor(80, 80, 80);
+    doc.text("Food Type:", 20, yPos);
+    doc.setTextColor(0, 0, 0);
+    doc.text(donation.foodType, 70, yPos);
+    yPos += 10;
+
+    // Status
+    doc.setTextColor(80, 80, 80);
+    doc.text("Status:", 20, yPos);
+    doc.setTextColor(0, 0, 0);
+    const statusLabel = getStatusConfig(donation.status).label;
+    doc.text(statusLabel, 70, yPos);
+    yPos += 15;
+
+    // Horizontal line
+    doc.setDrawColor(200, 200, 200);
+    doc.line(20, yPos, 190, yPos);
+    yPos += 10;
+
+    // Impact Section
+    doc.setFontSize(13);
+    doc.setTextColor(40, 167, 69);
+    doc.text("Impact Summary", 20, yPos);
+    yPos += 10;
+
+    doc.setFontSize(11);
+    doc.setTextColor(80, 80, 80);
+
+    // People Fed
+    doc.text("Meals Provided:", 20, yPos);
+    doc.setTextColor(0, 0, 0);
+    doc.text(`${donation.peopleCount} meals`, 70, yPos);
+    yPos += 10;
+
+    // Weight
+    if (donation.weightKg) {
+      doc.setTextColor(80, 80, 80);
+      doc.text("Approximate Weight:", 20, yPos);
+      doc.setTextColor(0, 0, 0);
+      doc.text(`${donation.weightKg} kg`, 70, yPos);
+      yPos += 10;
+    }
+
+    // Pickup Time
+    if (donation.pickupReadyTime) {
+      const pickupTime = formatDateTime(donation.pickupReadyTime);
+      doc.setTextColor(80, 80, 80);
+      doc.text("Pickup Time:", 20, yPos);
+      doc.setTextColor(0, 0, 0);
+      doc.text(`${pickupTime.date} at ${pickupTime.time}`, 70, yPos);
+      yPos += 10;
+    }
+
+    yPos += 5;
+
+    // Comments
+    if (donation.comments && donation.comments.trim()) {
+      doc.setTextColor(80, 80, 80);
+      doc.text("Additional Notes:", 20, yPos);
+      yPos += 7;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+      const splitComments = doc.splitTextToSize(donation.comments, 170);
+      doc.text(splitComments, 20, yPos);
+      yPos += splitComments.length * 5 + 5;
+    }
+
+    // Footer
+    yPos = 260;
+    doc.setDrawColor(200, 200, 200);
+    doc.line(20, yPos, 190, yPos);
+    yPos += 10;
+
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text(
+      "Thank you for your contribution to fighting food waste and hunger.",
+      105,
+      yPos,
+      { align: "center" }
+    );
+    yPos += 6;
+    doc.text(
+      "This receipt is generated electronically and does not require a signature.",
+      105,
+      yPos,
+      { align: "center" }
+    );
+
+    // Save the PDF
+    const fileName = `Bhamasha_Receipt_${donation.id.substring(
+      0,
+      8
+    )}_${date.replace(/\s/g, "_")}.pdf`;
+    doc.save(fileName);
   };
 
   return (
@@ -461,13 +616,14 @@ export default function DonationHistoryPage() {
                                     <DropdownMenuItem
                                       onClick={() => openDetails(donation)}
                                     >
+                                      <Eye className="size-4 mr-2" />
                                       View Details
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() => generateReceipt(donation)}
+                                    >
+                                      <Download className="size-4 mr-2" />
                                       Download Receipt
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem>
-                                      Share Impact
                                     </DropdownMenuItem>
                                   </DropdownMenuContent>
                                 </DropdownMenu>

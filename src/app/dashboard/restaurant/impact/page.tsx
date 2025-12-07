@@ -11,6 +11,8 @@ import {
   TrendingUp,
   Loader2,
   Eye,
+  Info,
+  UtensilsCrossed,
 } from "lucide-react";
 import {
   Card,
@@ -21,6 +23,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 type DonationWithImpact = {
   id: string;
@@ -30,6 +39,8 @@ type DonationWithImpact = {
   peopleCount: number;
   status: string;
   weightKg?: number | null;
+  pickupReadyTime?: string | null;
+  comments?: string | null;
 };
 
 type ImpactStats = {
@@ -51,6 +62,9 @@ export default function ImpactFeedPage() {
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedDonation, setSelectedDonation] =
+    useState<DonationWithImpact | null>(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   useEffect(() => {
     const loadImpactData = async () => {
@@ -119,6 +133,45 @@ export default function ImpactFeedPage() {
     });
   };
 
+  const formatDateTime = (iso: string | null | undefined) => {
+    if (!iso) return { date: "-", time: "-" };
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return { date: "-", time: "-" };
+
+    const date = d.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+
+    const time = d.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    return { date, time };
+  };
+
+  const getStatusLabel = (status: string) => {
+    const statusLabels: Record<string, string> = {
+      pending: "Pending Pickup",
+      picked: "Picked Up",
+      delivered: "Delivered",
+      verified: "Verified",
+    };
+    return statusLabels[status] || status;
+  };
+
+  const openDetails = (donation: DonationWithImpact) => {
+    setSelectedDonation(donation);
+    setIsDetailsOpen(true);
+  };
+
+  const closeDetails = () => {
+    setIsDetailsOpen(false);
+    setSelectedDonation(null);
+  };
+
   const deliveredDonations = donations.filter(
     (d) => d.status === "delivered" || d.status === "verified"
   );
@@ -150,6 +203,144 @@ export default function ImpactFeedPage() {
 
   return (
     <div className="space-y-6">
+      {/* Details Modal */}
+      <Dialog
+        open={isDetailsOpen}
+        onOpenChange={(open) =>
+          open ? setIsDetailsOpen(true) : closeDetails()
+        }
+      >
+        <DialogContent className="max-w-2xl">
+          {selectedDonation && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Info className="size-5 text-[var(--bhamasha-primary-vibrant)]" />
+                  Donation Details
+                </DialogTitle>
+                <DialogDescription>
+                  Full information about this food donation.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Food Type</p>
+                    <p className="text-lg font-semibold text-foreground">
+                      {selectedDonation.foodType}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm text-muted-foreground">Status</p>
+                    <Badge
+                      className={
+                        selectedDonation.status === "verified"
+                          ? "bg-green-100 text-green-800 border-green-200 border"
+                          : selectedDonation.status === "delivered"
+                          ? "bg-purple-100 text-purple-800 border-purple-200 border"
+                          : selectedDonation.status === "picked"
+                          ? "bg-blue-100 text-blue-800 border-blue-200 border"
+                          : "bg-yellow-100 text-yellow-800 border-yellow-200 border"
+                      }
+                    >
+                      {getStatusLabel(selectedDonation.status)}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Created At</p>
+                    {(() => {
+                      const { date, time } = formatDateTime(
+                        selectedDonation.createdAt
+                      );
+                      return (
+                        <p className="text-sm font-medium">
+                          {date}
+                          <span className="block text-xs text-muted-foreground">
+                            {time}
+                          </span>
+                        </p>
+                      );
+                    })()}
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Pickup Time</p>
+                    {(() => {
+                      const { date, time } = formatDateTime(
+                        selectedDonation.pickupReadyTime ?? null
+                      );
+                      return (
+                        <p className="text-sm font-medium">
+                          {date}
+                          <span className="block text-xs text-muted-foreground">
+                            {time}
+                          </span>
+                        </p>
+                      );
+                    })()}
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">
+                      Approx. Weight
+                    </p>
+                    <p className="text-sm font-medium">
+                      {selectedDonation.weightKg
+                        ? `${selectedDonation.weightKg} kg`
+                        : "-"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">
+                      Meals Donated
+                    </p>
+                    <p className="text-sm font-medium flex items-center gap-1">
+                      <UtensilsCrossed className="size-4 text-muted-foreground" />
+                      {selectedDonation.peopleCount}
+                    </p>
+                  </div>
+                </div>
+
+                {selectedDonation.images.length > 0 && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2">Images</p>
+                    <div className="grid grid-cols-3 gap-3">
+                      {selectedDonation.images.map((img, idx) => (
+                        <div
+                          key={idx}
+                          className="relative w-full aspect-square rounded-lg overflow-hidden bg-muted"
+                        >
+                          <Image
+                            src={img}
+                            alt={`Food image ${idx + 1}`}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">
+                    Comments / Notes
+                  </p>
+                  <p className="text-sm text-foreground whitespace-pre-wrap border rounded-md p-3 bg-muted/40">
+                    {selectedDonation.comments &&
+                    selectedDonation.comments.trim().length > 0
+                      ? selectedDonation.comments
+                      : "No additional notes provided."}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
       {/* Header Card */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -295,7 +486,10 @@ export default function ImpactFeedPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.05 }}
                 >
-                  <Card className="h-full hover:shadow-lg transition-shadow duration-300">
+                  <Card
+                    className="h-full hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+                    onClick={() => openDetails(donation)}
+                  >
                     <CardHeader>
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
@@ -316,7 +510,7 @@ export default function ImpactFeedPage() {
                               : "bg-blue-100 text-blue-800 border-blue-200 border"
                           }
                         >
-                          {donation.status}
+                          {getStatusLabel(donation.status)}
                         </Badge>
                       </div>
                     </CardHeader>
@@ -377,7 +571,10 @@ export default function ImpactFeedPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.05 }}
                 >
-                  <Card className="h-full hover:shadow-lg transition-shadow duration-300">
+                  <Card
+                    className="h-full hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+                    onClick={() => openDetails(donation)}
+                  >
                     <CardHeader>
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
@@ -390,7 +587,7 @@ export default function ImpactFeedPage() {
                           </CardDescription>
                         </div>
                         <Badge className="bg-green-100 text-green-800 border-green-200 border">
-                          {donation.status}
+                          {getStatusLabel(donation.status)}
                         </Badge>
                       </div>
                     </CardHeader>
@@ -457,7 +654,10 @@ export default function ImpactFeedPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.05 }}
                 >
-                  <Card className="h-full hover:shadow-lg transition-shadow duration-300">
+                  <Card
+                    className="h-full hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+                    onClick={() => openDetails(donation)}
+                  >
                     <CardHeader>
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
@@ -480,7 +680,7 @@ export default function ImpactFeedPage() {
                               : "bg-yellow-100 text-yellow-800 border-yellow-200 border"
                           }
                         >
-                          {donation.status}
+                          {getStatusLabel(donation.status)}
                         </Badge>
                       </div>
                     </CardHeader>

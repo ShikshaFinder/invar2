@@ -51,6 +51,7 @@ export const authOptions: NextAuthOptions = {
           where: { email: user.email },
           include: {
             restaurants: { take: 1 },
+            csrPartner: true,
           },
         });
 
@@ -58,6 +59,7 @@ export const authOptions: NextAuthOptions = {
           token.id = dbUser.id;
           token.role = dbUser.role;
           token.restaurantId = dbUser.restaurants[0]?.id;
+          token.csrPartnerId = dbUser.csrPartnerId;
         }
       }
 
@@ -67,12 +69,14 @@ export const authOptions: NextAuthOptions = {
           where: { id: token.id as string },
           include: {
             restaurants: { take: 1 },
+            csrPartner: true,
           },
         });
 
         if (dbUser) {
           token.role = dbUser.role;
           token.restaurantId = dbUser.restaurants[0]?.id;
+          token.csrPartnerId = dbUser.csrPartnerId;
         }
       }
 
@@ -83,6 +87,7 @@ export const authOptions: NextAuthOptions = {
         session.user.id = token.id as string;
         session.user.role = token.role;
         session.user.restaurantId = token.restaurantId;
+        session.user.csrPartnerId = token.csrPartnerId;
       }
       return session;
     },
