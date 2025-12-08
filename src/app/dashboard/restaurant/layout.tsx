@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
+import { motion } from "framer-motion";
 import {
   LayoutDashboard,
   Upload,
@@ -38,32 +39,32 @@ const navigationItems = [
   {
     label: "Dashboard",
     href: "/dashboard/restaurant",
-    icon: <LayoutDashboard className="size-5" />,
+    icon: <LayoutDashboard className="size-6" />,
   },
   {
     label: "Upload Food",
     href: "/dashboard/restaurant/upload",
-    icon: <Upload className="size-5" />,
+    icon: <Upload className="size-6" />,
   },
   {
     label: "Donation History",
     href: "/dashboard/restaurant/history",
-    icon: <History className="size-5" />,
+    icon: <History className="size-6" />,
   },
   {
     label: "Impact Feed",
     href: "/dashboard/restaurant/impact",
-    icon: <Heart className="size-5" />,
+    icon: <Heart className="size-6" />,
   },
   {
     label: "Earnings",
     href: "/dashboard/restaurant/earnings",
-    icon: <DollarSign className="size-5" />,
+    icon: <DollarSign className="size-6" />,
   },
   {
     label: "Settings",
     href: "/dashboard/restaurant/settings",
-    icon: <Settings className="size-5" />,
+    icon: <Settings className="size-6" />,
   },
 ];
 
@@ -154,54 +155,97 @@ export default function RestaurantDashboardLayout({
       <SidebarProvider>
         <div className="flex h-screen w-full">
           <DesktopSidebar className="border-r border-border/40 bg-white/80 backdrop-blur-sm">
-            <div className="flex flex-col h-full">
-              <div className="p-6 border-b border-border/40">
-                <Link
-                  href="/dashboard/restaurant"
-                  className="flex items-center gap-2"
+            {({ open }: { open: boolean }) => (
+              <div className="flex flex-col h-full">
+                <div
+                  className={cn(
+                    "p-6 border-b border-border/40 transition-all duration-300 flex items-center",
+                    !open && "px-4 py-6 justify-center"
+                  )}
                 >
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] flex items-center justify-center">
-                    <Heart className="size-5 text-white" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-bold text-lg text-foreground">
-                      Bhamasha
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      Restaurant Portal
-                    </span>
-                  </div>
-                </Link>
-              </div>
+                  <Link
+                    href="/dashboard/restaurant"
+                    className={cn(
+                      "flex items-center gap-3 overflow-hidden",
+                      !open && "justify-center"
+                    )}
+                  >
+                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] flex items-center justify-center flex-shrink-0">
+                      <Heart className="size-6 text-white" />
+                    </div>
+                    <motion.div
+                      initial={false}
+                      animate={{
+                        width: open ? "auto" : 0,
+                        opacity: open ? 1 : 0,
+                      }}
+                      transition={{ duration: 0.3, ease: "easeInOut" }}
+                      className="flex flex-col overflow-hidden whitespace-nowrap"
+                    >
+                      <span className="font-bold text-lg text-foreground">
+                        Bhamasha
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        Restaurant Portal
+                      </span>
+                    </motion.div>
+                  </Link>
+                </div>
 
-              <nav className="flex-1 p-4 space-y-2">
-                {navigationItems.map((item) => {
-                  const isActive = pathname === item.href;
-                  return (
-                    <SidebarLink
-                      key={item.href}
-                      link={item}
-                      className={cn(
-                        "rounded-lg transition-all duration-200",
-                        isActive
-                          ? "bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] text-white shadow-md"
-                          : "text-muted-foreground hover:bg-[var(--bhamasha-primary-soft)] hover:text-foreground"
-                      )}
-                    />
-                  );
-                })}
-              </nav>
-
-              <div className="p-4 border-t border-border/40">
-                <Link
-                  href="/"
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                <nav
+                  className={cn(
+                    "flex-1 p-4 space-y-2 overflow-y-auto overflow-x-hidden",
+                    !open && "px-0 py-4 flex flex-col items-center"
+                  )}
                 >
-                  <LogOut className="size-4" />
-                  <span>Back to Home</span>
-                </Link>
+                  {navigationItems.map((item) => {
+                    const isActive = pathname === item.href;
+                    return (
+                      <SidebarLink
+                        key={item.href}
+                        link={item}
+                        className={cn(
+                          "rounded-lg transition-all duration-200",
+                          !open && "!justify-center !px-3 w-fit",
+                          isActive
+                            ? "bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] text-white shadow-md"
+                            : "text-muted-foreground hover:bg-[var(--bhamasha-primary-soft)] hover:text-foreground"
+                        )}
+                      />
+                    );
+                  })}
+                </nav>
+
+                <div
+                  className={cn(
+                    "p-4 border-t border-border/40 transition-all duration-300",
+                    !open && "px-0 flex items-center justify-center"
+                  )}
+                >
+                  <Link
+                    href="/"
+                    className={cn(
+                      "flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors overflow-hidden py-2",
+                      !open && "!justify-center !px-3 w-fit"
+                    )}
+                    title={!open ? "Back to Home" : undefined}
+                  >
+                    <LogOut className="size-6 flex-shrink-0" />
+                    <motion.span
+                      initial={false}
+                      animate={{
+                        width: open ? "auto" : 0,
+                        opacity: open ? 1 : 0,
+                      }}
+                      transition={{ duration: 0.3, ease: "easeInOut" }}
+                      className="whitespace-nowrap overflow-hidden"
+                    >
+                      Back to Home
+                    </motion.span>
+                  </Link>
+                </div>
               </div>
-            </div>
+            )}
           </DesktopSidebar>
 
           <MobileSidebar>

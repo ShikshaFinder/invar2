@@ -9,6 +9,7 @@ declare module "next-auth" {
       email?: string | null;
       role?: UserRole;
       restaurantId?: string | null;
+      csrPartnerId?: string | null;
     };
   }
 
@@ -26,5 +27,6 @@ declare module "next-auth/jwt" {
     id?: string;
     role?: UserRole;
     restaurantId?: string | null;
+    csrPartnerId?: string | null;
   }
 }

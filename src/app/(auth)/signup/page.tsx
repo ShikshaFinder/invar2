@@ -42,7 +42,7 @@ const signupSchema = z.object({
     .optional(),
   email: z.string().email("Please enter a valid email."),
   password: z.string().min(8, "Passwords must be at least 8 characters."),
-  role: z.enum(["RESTAURANT", "ADMIN"], {
+  role: z.enum(["RESTAURANT", "ADMIN", "CSR"], {
     errorMap: () => ({ message: "Please select a role." }),
   }),
 });
@@ -184,6 +184,7 @@ export default function SignupPage() {
                           Restaurant Owner
                         </SelectItem>
                         <SelectItem value="ADMIN">Administrator</SelectItem>
+                        <SelectItem value="CSR">CSR Partner</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

@@ -24,7 +24,7 @@ const signupSchema = z.object({
   name: nameField,
   email: z.string().email(),
   password: z.string().min(8).max(72),
-  role: z.enum(["RESTAURANT", "ADMIN"]).default("RESTAURANT"),
+  role: z.enum(["RESTAURANT", "ADMIN", "CSR"]).default("RESTAURANT"),
 });
 
 export async function POST(request: Request) {
