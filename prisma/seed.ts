@@ -50,7 +50,7 @@ async function main() {
         contactPhone: "+91 98765 43210",
         city: "Mumbai",
         status: "active",
-        totalSpent: 500000,
+        totalSpent: 0,
         users: {
           create: {
             email: "csr1@techgiants.com",
@@ -70,7 +70,7 @@ async function main() {
         contactPhone: "+91 99876 54321",
         city: "Bangalore",
         status: "active",
-        totalSpent: 750000,
+        totalSpent: 0,
         users: {
           create: {
             email: "csr2@greenenergy.com",
@@ -90,7 +90,7 @@ async function main() {
         contactPhone: "+91 98888 77777",
         city: "Delhi",
         status: "active",
-        totalSpent: 1000000,
+        totalSpent: 0,
         users: {
           create: {
             email: "csr3@financialservices.com",
@@ -202,6 +202,7 @@ async function main() {
         paymentMethod: "bank_transfer",
         transactionRef: "TXN001",
         description: "First contribution for meal program",
+        paymentType: "deposit",
         status: "completed",
       },
     }),
@@ -213,6 +214,7 @@ async function main() {
         paymentMethod: "bank_transfer",
         transactionRef: "TXN002",
         description: "Second contribution for meal program",
+        paymentType: "deposit",
         status: "completed",
       },
     }),
@@ -224,6 +226,7 @@ async function main() {
         paymentMethod: "upi",
         transactionRef: "TXN003",
         description: "Contribution for community feeding",
+        paymentType: "deposit",
         status: "completed",
       },
     }),
@@ -235,6 +238,7 @@ async function main() {
         paymentMethod: "bank_transfer",
         transactionRef: "TXN004",
         description: "Additional contribution",
+        paymentType: "deposit",
         status: "completed",
       },
     }),
@@ -246,6 +250,7 @@ async function main() {
         paymentMethod: "bank_transfer",
         transactionRef: "TXN005",
         description: "Corporate CSR initiative",
+        paymentType: "deposit",
         status: "completed",
       },
     }),
@@ -257,6 +262,7 @@ async function main() {
         paymentMethod: "cheque",
         transactionRef: "CHQ123456",
         description: "Year-end contribution",
+        paymentType: "deposit",
         status: "completed",
       },
     }),
@@ -451,8 +457,8 @@ async function main() {
       .toLocaleString("en-IN")})`
   );
   console.log(
-    `   - Donations: ${donations.length} (Total meals: ${donations
-      .reduce((sum, d) => sum + d.meals, 0)
+    `   - Donations: ${donations.length} (Total people fed: ${donations
+      .reduce((sum, d) => sum + d.peopleCount, 0)
       .toLocaleString("en-IN")})`
   );
   console.log(`   - Impact Videos: ${impactVideos.length}`);

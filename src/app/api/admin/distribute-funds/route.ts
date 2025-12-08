@@ -20,19 +20,13 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const {
-      csrPartnerId,
-      restaurantId,
-      amount,
-      paymentMethod,
-      transactionRef,
-      description,
-    } = body;
+    const { restaurantId, amount, paymentMethod, transactionRef, description } =
+      body;
 
     // Validate required fields
-    if (!csrPartnerId || !restaurantId || !amount || amount <= 0) {
+    if (!restaurantId || !amount || amount <= 0) {
       return NextResponse.json(
-        { error: "CSR Partner, Restaurant, and valid amount are required" },
+        { error: "Restaurant and valid amount are required" },
         { status: 400 }
       );
     }
@@ -44,39 +38,40 @@ export async function POST(request: Request) {
       );
     }
 
-    // Get CSR Partner and verify sufficient balance
-    const csrPartner = await prisma.cSRPartner.findUnique({
-      where: { id: csrPartnerId },
-      include: {
-        payments: {
-          where: {
-            status: "completed",
-          },
-          select: {
-            amount: true,
-          },
-        },
+    // Calculate Bhamasha's total available fund pool
+    // Total funds = All CSR deposits (completed) - All restaurant payments (completed)
+    const allCSRDeposits = await prisma.cSRPayment.findMany({
+      where: {
+        status: "completed",
+        paymentType: "deposit",
+      },
+      select: {
+        amount: true,
       },
     });
 
-    if (!csrPartner) {
-      return NextResponse.json(
-        { error: "CSR Partner not found" },
-        { status: 404 }
-      );
-    }
+    const allRestaurantPayments = await prisma.restaurantPayment.findMany({
+      where: {
+        status: "completed",
+      },
+      select: {
+        amount: true,
+      },
+    });
 
-    // Calculate available balance
-    const totalReceived = csrPartner.payments.reduce(
+    const totalCSRFunds = allCSRDeposits.reduce((sum, p) => sum + p.amount, 0);
+    const totalDistributed = allRestaurantPayments.reduce(
       (sum, p) => sum + p.amount,
       0
     );
-    const availableBalance = totalReceived - csrPartner.totalSpent;
+    const availableBalance = totalCSRFunds - totalDistributed;
 
     if (availableBalance < parseFloat(amount)) {
       return NextResponse.json(
         {
-          error: `Insufficient balance. Available: ₹${availableBalance}, Requested: ₹${amount}`,
+          error: `Insufficient funds. Available: ₹${availableBalance.toLocaleString(
+            "en-IN"
+          )}, Requested: ₹${parseFloat(amount).toLocaleString("en-IN")}`,
         },
         { status: 400 }
       );
@@ -98,66 +93,37 @@ export async function POST(request: Request) {
     const result = await prisma.$transaction(async (tx) => {
       const parsedAmount = parseFloat(amount);
 
-      // 1. Create CSR withdrawal payment record
-      const csrPayment = await tx.cSRPayment.create({
-        data: {
-          amount: parsedAmount,
-          paymentMethod,
-          transactionRef,
-          description: description || `Fund distribution to ${restaurant.name}`,
-          paymentType: "withdrawal",
-          status: "completed",
-          paymentDate: new Date(),
-          csrPartnerId,
-        },
-      });
-
-      // 2. Update CSR Partner totalSpent
-      const updatedCSRPartner = await tx.cSRPartner.update({
-        where: { id: csrPartnerId },
-        data: {
-          totalSpent: {
-            increment: parsedAmount,
-          },
-        },
-      });
-
-      // 3. Create Restaurant payment record
+      // Create Restaurant payment record from Bhamasha fund pool
       const restaurantPayment = await tx.restaurantPayment.create({
         data: {
           amount: parsedAmount,
           paymentMethod,
           transactionRef,
-          description: description || `CSR fund from ${csrPartner.companyName}`,
+          description: description || `Payment from Bhamasha fund pool`,
           status: "completed",
           paymentDate: new Date(),
           restaurantId,
-          csrPartnerId, // Track which CSR funded this
-          csrPaymentId: csrPayment.id, // Link to CSR payment
+          csrPartnerId: null, // No specific CSR - from general pool
+          csrPaymentId: null, // No specific CSR payment link
         },
       });
 
       return {
-        csrPayment,
         restaurantPayment,
-        updatedCSRPartner,
       };
     });
 
     // Calculate remaining balance after distribution
-    const totalReceivedAfter = csrPartner.payments.reduce(
-      (sum, p) => sum + p.amount,
-      0
-    );
-    const remainingBalance =
-      totalReceivedAfter - (csrPartner.totalSpent + parseFloat(amount));
+    const remainingBalance = availableBalance - parseFloat(amount);
 
     return NextResponse.json({
       success: true,
-      message: `Successfully distributed ₹${amount} from ${csrPartner.companyName} to ${restaurant.name}`,
-      csrPayment: result.csrPayment,
+      message: `Successfully distributed ₹${parseFloat(amount).toLocaleString(
+        "en-IN"
+      )} to ${restaurant.name} from Bhamasha fund pool`,
       restaurantPayment: result.restaurantPayment,
       remainingBalance,
+      totalPoolFunds: totalCSRFunds,
     });
   } catch (error) {
     console.error("Error distributing funds:", error);
@@ -181,24 +147,48 @@ export async function GET() {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Get all CSR partners with their total received funds
-    const csrPartners = await prisma.cSRPartner.findMany({
+    // Calculate Bhamasha's total fund pool
+    const allCSRDeposits = await prisma.cSRPayment.findMany({
       where: {
-        status: "active",
-      },
-      orderBy: {
-        companyName: "asc",
+        status: "completed",
+        paymentType: "deposit",
       },
       select: {
-        id: true,
-        companyName: true,
-        totalSpent: true,
+        amount: true,
+      },
+    });
+
+    const allRestaurantPayments = await prisma.restaurantPayment.findMany({
+      where: {
+        status: "completed",
+      },
+      select: {
+        amount: true,
+      },
+    });
+
+    const totalCSRFunds = allCSRDeposits.reduce((sum, p) => sum + p.amount, 0);
+    const totalDistributed = allRestaurantPayments.reduce(
+      (sum, p) => sum + p.amount,
+      0
+    );
+    const availableFunds = totalCSRFunds - totalDistributed;
+
+    // Get all active restaurants with their delivered donations
+    const restaurants = await prisma.restaurant.findMany({
+      orderBy: {
+        name: "asc",
       },
       include: {
-        payments: {
+        donations: {
           where: {
-            status: "completed",
+            status: "delivered",
           },
+          select: {
+            peopleCount: true,
+          },
+        },
+        payments: {
           select: {
             amount: true,
           },
@@ -206,41 +196,39 @@ export async function GET() {
       },
     });
 
-    // Calculate available balance for each CSR partner
-    const csrPartnersWithBalance = csrPartners
-      .map((csr) => {
-        const totalReceived = csr.payments.reduce(
-          (sum, p) => sum + p.amount,
-          0
-        );
-        const availableBalance = totalReceived - csr.totalSpent;
+    // Calculate eligible amount for each restaurant
+    // Rate: ₹50 per person fed
+    const RATE_PER_PERSON = 50;
 
-        return {
-          id: csr.id,
-          companyName: csr.companyName,
-          totalSpent: csr.totalSpent,
-          totalReceived,
-          availableBalance,
-        };
-      })
-      .filter((csr) => csr.availableBalance > 0); // Only show CSRs with available funds
+    const restaurantsWithEligibility = restaurants.map((restaurant) => {
+      const totalPeopleFed = restaurant.donations.reduce(
+        (sum, d) => sum + d.peopleCount,
+        0
+      );
+      const totalEligibleAmount = totalPeopleFed * RATE_PER_PERSON;
+      const totalPaid = restaurant.payments.reduce(
+        (sum, p) => sum + p.amount,
+        0
+      );
+      const pendingAmount = totalEligibleAmount - totalPaid;
 
-    // Get all active restaurants
-    const restaurants = await prisma.restaurant.findMany({
-      orderBy: {
-        name: "asc",
-      },
-      select: {
-        id: true,
-        name: true,
-        city: true,
-        email: true,
-      },
+      return {
+        id: restaurant.id,
+        name: restaurant.name,
+        city: restaurant.city,
+        email: restaurant.email,
+        totalPeopleFed,
+        totalEligibleAmount,
+        totalPaid,
+        pendingAmount: pendingAmount > 0 ? pendingAmount : 0,
+      };
     });
 
     return NextResponse.json({
-      csrPartners: csrPartnersWithBalance,
-      restaurants,
+      availableFunds,
+      totalCSRFunds,
+      totalDistributed,
+      restaurants: restaurantsWithEligibility,
     });
   } catch (error) {
     console.error("Error fetching distribution data:", error);

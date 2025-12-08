@@ -111,7 +111,16 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { id, status, contributionAmount } = body;
+    const {
+      id,
+      companyName,
+      contactPersonName,
+      contactEmail,
+      contactPhone,
+      city,
+      status,
+      contributionAmount,
+    } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -121,6 +130,11 @@ export async function PATCH(request: NextRequest) {
     }
 
     const updateData: any = {};
+    if (companyName) updateData.companyName = companyName;
+    if (contactPersonName) updateData.contactPersonName = contactPersonName;
+    if (contactEmail) updateData.contactEmail = contactEmail;
+    if (contactPhone) updateData.contactPhone = contactPhone;
+    if (city) updateData.city = city;
     if (status) updateData.status = status;
     if (contributionAmount !== undefined)
       updateData.contributionAmount = contributionAmount;
@@ -135,6 +149,41 @@ export async function PATCH(request: NextRequest) {
     console.error("Error updating CSR partner:", error);
     return NextResponse.json(
       { error: "Failed to update CSR partner" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || session.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "CSR partner ID required" },
+        { status: 400 }
+      );
+    }
+
+    await prisma.cSRPartner.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "CSR partner deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting CSR partner:", error);
+    return NextResponse.json(
+      { error: "Failed to delete CSR partner" },
       { status: 500 }
     );
   }

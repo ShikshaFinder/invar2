@@ -372,17 +372,9 @@ export default function CSRSettingsPage() {
                 <span className="text-muted-foreground">Account Type</span>
                 <span className="font-medium">CSR Partner</span>
               </div>
-              <div className="flex justify-between py-2 border-b">
-                <span className="text-muted-foreground">Status</span>
-                <span className="font-medium text-green-600">Active</span>
-              </div>
-              <div className="flex justify-between py-2">
-                <span className="text-muted-foreground">Member Since</span>
-                <span className="font-medium">January 2024</span>
-              </div>
             </div>
           </CardContent>
-        </Card>
+        </Card> 
       </motion.div>
     </div>
   );

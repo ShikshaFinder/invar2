@@ -59,7 +59,23 @@ import {
   CreditCard,
   Upload,
   Handshake,
+  Pencil,
+  Trash2,
+  UtensilsCrossed,
+  Clock,
+  CheckCircle,
+  XCircle,
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type Restaurant = {
   id: string;
@@ -141,6 +157,22 @@ type ImpactVideo = {
   };
 };
 
+type FoodDonation = {
+  id: string;
+  foodType: string;
+  weightKg: number;
+  peopleCount: number;
+  pickupReadyTime: string;
+  comments: string | null;
+  status: string;
+  createdAt: string;
+  restaurant: {
+    name: string;
+    email: string;
+    city: string | null;
+  };
+};
+
 export default function AdminDashboardPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -161,6 +193,7 @@ export default function AdminDashboardPage() {
   >([]);
   const [csrPayments, setCSRPayments] = useState<CSRPayment[]>([]);
   const [impactVideos, setImpactVideos] = useState<ImpactVideo[]>([]);
+  const [foodDonations, setFoodDonations] = useState<FoodDonation[]>([]);
 
   // Dialog states
   const [isAddPaymentOpen, setIsAddPaymentOpen] = useState(false);
@@ -224,29 +257,43 @@ export default function AdminDashboardPage() {
   // Fund distribution states
   const [isDistributeFundsOpen, setIsDistributeFundsOpen] = useState(false);
   const [distributeForm, setDistributeForm] = useState({
-    csrPartnerId: "",
     restaurantId: "",
     amount: "",
     paymentMethod: "bank_transfer",
     transactionRef: "",
     description: "",
   });
-  const [availableCSRs, setAvailableCSRs] = useState<
-    Array<{
-      id: string;
-      companyName: string;
-      totalSpent: number;
-    }>
-  >([]);
+  const [availableFunds, setAvailableFunds] = useState(0);
+  const [totalCSRFunds, setTotalCSRFunds] = useState(0);
+  const [totalDistributed, setTotalDistributed] = useState(0);
   const [availableRestaurants, setAvailableRestaurants] = useState<
     Array<{
       id: string;
       name: string;
       city: string | null;
+      totalPeopleFed: number;
+      totalEligibleAmount: number;
+      totalPaid: number;
+      pendingAmount: number;
     }>
   >([]);
   const [isSubmittingDistribution, setIsSubmittingDistribution] =
     useState(false);
+
+  // Edit/Delete states
+  const [isEditCSROpen, setIsEditCSROpen] = useState(false);
+  const [isEditRestaurantOpen, setIsEditRestaurantOpen] = useState(false);
+  const [editingCSR, setEditingCSR] = useState<CSRPartner | null>(null);
+  const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(
+    null
+  );
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    type: "csr" | "restaurant";
+    id: string;
+    name: string;
+  } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -272,6 +319,7 @@ export default function AdminDashboardPage() {
       fetchRestaurantPayments(),
       fetchCSRPayments(),
       fetchImpactVideos(),
+      fetchFoodDonations(),
     ]);
     setLoading(false);
   };
@@ -371,6 +419,18 @@ export default function AdminDashboardPage() {
       }
     } catch (error) {
       console.error("Failed to fetch impact videos:", error);
+    }
+  };
+
+  const fetchFoodDonations = async () => {
+    try {
+      const res = await fetch("/api/admin/donations");
+      if (res.ok) {
+        const data = await res.json();
+        setFoodDonations(data.donations || []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch food donations:", error);
     }
   };
 
@@ -546,7 +606,9 @@ export default function AdminDashboardPage() {
       const res = await fetch("/api/admin/distribute-funds");
       if (res.ok) {
         const data = await res.json();
-        setAvailableCSRs(data.csrPartners || []);
+        setAvailableFunds(data.availableFunds || 0);
+        setTotalCSRFunds(data.totalCSRFunds || 0);
+        setTotalDistributed(data.totalDistributed || 0);
         setAvailableRestaurants(data.restaurants || []);
       }
     } catch (error) {
@@ -571,7 +633,6 @@ export default function AdminDashboardPage() {
         alert(data.message || "Funds distributed successfully!");
         setIsDistributeFundsOpen(false);
         setDistributeForm({
-          csrPartnerId: "",
           restaurantId: "",
           amount: "",
           paymentMethod: "bank_transfer",
@@ -605,6 +666,141 @@ export default function AdminDashboardPage() {
       }
     } catch (error) {
       console.error("Error publishing video:", error);
+    }
+  };
+
+  const handleEditCSR = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCSR) return;
+
+    try {
+      const res = await fetch("/api/admin/csr-partners", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingCSR.id,
+          companyName: editingCSR.companyName,
+          contactPersonName: editingCSR.contactPersonName,
+          contactEmail: editingCSR.contactEmail,
+          contactPhone: editingCSR.contactPhone,
+          city: editingCSR.city,
+        }),
+      });
+
+      if (res.ok) {
+        setIsEditCSROpen(false);
+        setEditingCSR(null);
+        fetchCSRPartners();
+        alert("CSR partner updated successfully!");
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to update CSR partner");
+      }
+    } catch (error) {
+      console.error("Error updating CSR partner:", error);
+      alert("Error updating CSR partner");
+    }
+  };
+
+  const handleEditRestaurant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRestaurant) return;
+
+    try {
+      const res = await fetch("/api/admin/restaurants", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingRestaurant.id,
+          name: editingRestaurant.name,
+          city: editingRestaurant.city,
+          phone: editingRestaurant.phone,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        setIsEditRestaurantOpen(false);
+        setEditingRestaurant(null);
+        fetchRestaurants();
+        alert("Restaurant updated successfully!");
+      } else {
+        alert(data.error || "Failed to update restaurant");
+      }
+    } catch (error) {
+      console.error("Error updating restaurant:", error);
+      alert("Error updating restaurant");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+
+    try {
+      const endpoint =
+        deleteTarget.type === "csr"
+          ? `/api/admin/csr-partners?id=${deleteTarget.id}`
+          : `/api/admin/restaurants?id=${deleteTarget.id}`;
+
+      const res = await fetch(endpoint, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (
+        (deleteTarget.type === "csr" && res.ok) ||
+        (deleteTarget.type === "restaurant" && data.success)
+      ) {
+        setDeleteConfirmOpen(false);
+        setDeleteTarget(null);
+        if (deleteTarget.type === "csr") {
+          fetchCSRPartners();
+        } else {
+          fetchRestaurants();
+        }
+        alert(
+          `${
+            deleteTarget.type === "csr" ? "CSR partner" : "Restaurant"
+          } deleted successfully!`
+        );
+      } else {
+        alert(
+          data.error ||
+            `Failed to delete ${
+              deleteTarget.type === "csr" ? "CSR partner" : "restaurant"
+            }`
+        );
+      }
+    } catch (error) {
+      console.error("Error deleting:", error);
+      alert("Error deleting");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleUpdateDonationStatus = async (
+    donationId: string,
+    newStatus: string
+  ) => {
+    try {
+      const res = await fetch("/api/admin/donations", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: donationId, status: newStatus }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        fetchFoodDonations();
+        alert("Donation status updated successfully!");
+      } else {
+        alert(data.error || "Failed to update donation status");
+      }
+    } catch (error) {
+      console.error("Error updating donation status:", error);
+      alert("Error updating donation status");
     }
   };
 
@@ -760,16 +956,80 @@ export default function AdminDashboardPage() {
 
       {/* Main Tabs */}
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="restaurants">Restaurants</TabsTrigger>
           <TabsTrigger value="csr">CSR Partners</TabsTrigger>
+          <TabsTrigger value="donations">Food Donations</TabsTrigger>
           <TabsTrigger value="distribute">Distribute Funds</TabsTrigger>
           <TabsTrigger value="videos">Impact Videos</TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="mt-6 space-y-6">
+          {/* Pending Food Donations */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Pending Food Donations - Ready for Pickup</CardTitle>
+              <CardDescription>
+                Recent food donations awaiting pickup
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {foodDonations
+                  .filter((d) => d.status === "pending")
+                  .slice(0, 5)
+                  .map((donation) => (
+                    <div
+                      key={donation.id}
+                      className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                    >
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className="font-medium">
+                            {donation.restaurant.name}
+                          </p>
+                          <Badge variant="outline" className="text-xs">
+                            {donation.restaurant.city}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                          <span>{donation.foodType}</span>
+                          <span>•</span>
+                          <span>{donation.weightKg} kg</span>
+                          <span>•</span>
+                          <span className="font-medium text-foreground">
+                            {donation.peopleCount} people
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Pickup: {formatDate(donation.pickupReadyTime)}
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          handleUpdateDonationStatus(donation.id, "picked")
+                        }
+                        className="bg-blue-600 hover:bg-blue-700"
+                      >
+                        <CheckCircle className="size-4 mr-2" />
+                        Mark Picked
+                      </Button>
+                    </div>
+                  ))}
+                {foodDonations.filter((d) => d.status === "pending").length ===
+                  0 && (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <UtensilsCrossed className="size-12 mx-auto mb-2 opacity-50" />
+                    <p>No pending donations</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Recent Restaurant Payments */}
             <Card>
@@ -879,13 +1139,6 @@ export default function AdminDashboardPage() {
                   Manage restaurant partnerships and payments
                 </CardDescription>
               </div>
-              <Button
-                onClick={() => setIsAddPaymentOpen(true)}
-                className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-vibrant)]/90"
-              >
-                <Plus className="size-4 mr-2" />
-                Add Payment
-              </Button>
             </CardHeader>
             <CardContent>
               <Table>
@@ -914,16 +1167,43 @@ export default function AdminDashboardPage() {
                       </TableCell>
                       <TableCell>{restaurant.totalPayments}</TableCell>
                       <TableCell>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            handleViewRestaurantTransactions(restaurant.id)
-                          }
-                        >
-                          <Eye className="size-4 mr-2" />
-                          View Transactions
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              handleViewRestaurantTransactions(restaurant.id)
+                            }
+                          >
+                            <Eye className="size-4 mr-2" />
+                            View Transactions
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setEditingRestaurant(restaurant);
+                              setIsEditRestaurantOpen(true);
+                            }}
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-red-600 hover:text-red-700"
+                            onClick={() => {
+                              setDeleteTarget({
+                                type: "restaurant",
+                                id: restaurant.id,
+                                name: restaurant.name,
+                              });
+                              setDeleteConfirmOpen(true);
+                            }}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -953,13 +1233,6 @@ export default function AdminDashboardPage() {
                   Manage corporate social responsibility partnerships
                 </CardDescription>
               </div>
-              <Button
-                onClick={() => setIsAddCSROpen(true)}
-                className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-vibrant)]/90"
-              >
-                <Plus className="size-4 mr-2" />
-                Add CSR Partner
-              </Button>
             </CardHeader>
             <CardContent>
               <Table>
@@ -969,7 +1242,6 @@ export default function AdminDashboardPage() {
                     <TableHead>Contact Person</TableHead>
                     <TableHead>City</TableHead>
                     <TableHead>Total Contributed</TableHead>
-                    <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -985,33 +1257,173 @@ export default function AdminDashboardPage() {
                         {formatCurrency(csr.totalReceived)}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={
-                            csr.status === "active" ? "default" : "secondary"
-                          }
-                        >
-                          {csr.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleViewCSRTransactions(csr.id)}
-                        >
-                          <Eye className="size-4 mr-2" />
-                          View Transactions
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleViewCSRTransactions(csr.id)}
+                          >
+                            <Eye className="size-4 mr-2" />
+                            View Transactions
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setEditingCSR(csr);
+                              setIsEditCSROpen(true);
+                            }}
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-red-600 hover:text-red-700"
+                            onClick={() => {
+                              setDeleteTarget({
+                                type: "csr",
+                                id: csr.id,
+                                name: csr.companyName,
+                              });
+                              setDeleteConfirmOpen(true);
+                            }}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
                   {csrPartners.length === 0 && (
                     <TableRow>
                       <TableCell
-                        colSpan={6}
+                        colSpan={5}
                         className="text-center py-8 text-muted-foreground"
                       >
                         No CSR partners yet
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Food Donations Tab */}
+        <TabsContent value="donations" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Food Donations</CardTitle>
+              <CardDescription>
+                Manage food donations from restaurants and update delivery
+                status
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Restaurant</TableHead>
+                    <TableHead>Food Type</TableHead>
+                    <TableHead>Weight (kg)</TableHead>
+                    <TableHead>People Count</TableHead>
+                    <TableHead>Pickup Time</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {foodDonations.map((donation) => (
+                    <TableRow key={donation.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">
+                            {donation.restaurant.name}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {donation.restaurant.city || "-"}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>{donation.foodType}</TableCell>
+                      <TableCell>{donation.weightKg} kg</TableCell>
+                      <TableCell>{donation.peopleCount}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          <Clock className="size-3 text-muted-foreground" />
+                          <span className="text-sm">
+                            {formatDate(donation.pickupReadyTime)}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            donation.status === "delivered"
+                              ? "default"
+                              : donation.status === "picked"
+                              ? "secondary"
+                              : "outline"
+                          }
+                        >
+                          {donation.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {donation.status === "pending" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() =>
+                                handleUpdateDonationStatus(
+                                  donation.id,
+                                  "picked"
+                                )
+                              }
+                            >
+                              <Package className="size-4 mr-1" />
+                              Mark Picked
+                            </Button>
+                          )}
+                          {donation.status === "picked" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-green-600 hover:text-green-700"
+                              onClick={() =>
+                                handleUpdateDonationStatus(
+                                  donation.id,
+                                  "delivered"
+                                )
+                              }
+                            >
+                              <CheckCircle className="size-4 mr-1" />
+                              Mark Delivered
+                            </Button>
+                          )}
+                          {donation.status === "delivered" && (
+                            <span className="text-sm text-green-600 flex items-center gap-1">
+                              <CheckCircle className="size-4" />
+                              Completed
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {foodDonations.length === 0 && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={7}
+                        className="text-center py-8 text-muted-foreground"
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <UtensilsCrossed className="size-12 text-muted-foreground/50" />
+                          <p>No food donations yet</p>
+                        </div>
                       </TableCell>
                     </TableRow>
                   )}
@@ -1043,31 +1455,6 @@ export default function AdminDashboardPage() {
               </Button>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                {/* CSR Funds Available */}
-                <Card className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border-green-200">
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Wallet className="size-5 text-green-600" />
-                      Total CSR Funds Available
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-3xl font-bold text-green-600">
-                      {formatCurrency(
-                        csrPartners.reduce(
-                          (sum, csr: any) => sum + (csr.totalReceived || 0),
-                          0
-                        )
-                      )}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-2">
-                      From {csrPartners.length} CSR partners
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-
               {/* Recent Distributions Table */}
               <div>
                 <h3 className="text-lg font-semibold mb-4">
@@ -1085,41 +1472,35 @@ export default function AdminDashboardPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {restaurantPayments
-                      .filter((payment: any) => payment.csrPartnerId)
-                      .slice(0, 10)
-                      .map((payment: any) => (
-                        <TableRow key={payment.id}>
-                          <TableCell className="font-medium">
-                            {payment.restaurant.name}
-                          </TableCell>
-                          <TableCell>
-                            {payment.csrPartner?.companyName || "N/A"}
-                          </TableCell>
-                          <TableCell className="text-green-600 font-semibold">
-                            {formatCurrency(payment.amount)}
-                          </TableCell>
-                          <TableCell>
-                            {formatDate(payment.paymentDate)}
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">
-                            {payment.transactionRef || "N/A"}
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={
-                                payment.status === "completed"
-                                  ? "default"
-                                  : "secondary"
-                              }
-                            >
-                              {payment.status}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    {restaurantPayments.filter((p: any) => p.csrPartnerId)
-                      .length === 0 && (
+                    {restaurantPayments.slice(0, 10).map((payment: any) => (
+                      <TableRow key={payment.id}>
+                        <TableCell className="font-medium">
+                          {payment.restaurant.name}
+                        </TableCell>
+                        <TableCell>
+                          {payment.csrPartner?.companyName || "Bhamasha Pool"}
+                        </TableCell>
+                        <TableCell className="text-green-600 font-semibold">
+                          {formatCurrency(payment.amount)}
+                        </TableCell>
+                        <TableCell>{formatDate(payment.paymentDate)}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {payment.transactionRef || "N/A"}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              payment.status === "completed"
+                                ? "default"
+                                : "secondary"
+                            }
+                          >
+                            {payment.status}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {restaurantPayments.length === 0 && (
                       <TableRow>
                         <TableCell
                           colSpan={6}
@@ -1723,42 +2104,28 @@ export default function AdminDashboardPage() {
           <DialogHeader>
             <DialogTitle>Distribute Funds to Restaurant</DialogTitle>
             <DialogDescription>
-              Transfer funds from a CSR partner to a restaurant
+              Transfer funds from Bhamasha's fund pool to a restaurant
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleDistributeFunds} className="space-y-4">
-            {/* CSR Partner Selection */}
-            <div className="space-y-2">
-              <Label htmlFor="csrPartnerId">
-                CSR Partner (Funding Source){" "}
-                <span className="text-red-500">*</span>
-              </Label>
-              <Select
-                value={distributeForm.csrPartnerId}
-                onValueChange={(value) => {
-                  setDistributeForm({ ...distributeForm, csrPartnerId: value });
-                }}
-                required
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select CSR partner" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableCSRs.map((csr) => (
-                    <SelectItem key={csr.id} value={csr.id}>
-                      {csr.companyName} - Total Spent: ₹
-                      {csr.totalSpent.toLocaleString()}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {availableCSRs.length === 0 && (
-                <p className="text-sm text-amber-600">
-                  No CSR partners available
-                </p>
-              )}
-            </div>
 
+          {/* Available Fund Pool Display */}
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border border-green-200 rounded-lg p-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                <Wallet className="size-6 text-green-600 dark:text-green-400" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-green-900 dark:text-green-100 text-sm">
+                  Available Funds
+                </p>
+                <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">
+                  ₹{availableFunds.toLocaleString("en-IN")}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <form onSubmit={handleDistributeFunds} className="space-y-4">
             {/* Restaurant Selection */}
             <div className="space-y-2">
               <Label htmlFor="restaurantId">
@@ -1777,8 +2144,8 @@ export default function AdminDashboardPage() {
                 <SelectContent>
                   {availableRestaurants.map((restaurant) => (
                     <SelectItem key={restaurant.id} value={restaurant.id}>
-                      {restaurant.name}{" "}
-                      {restaurant.city ? `- ${restaurant.city}` : ""}
+                      {restaurant.name}
+                      {restaurant.city ? ` - ${restaurant.city}` : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -2141,6 +2508,218 @@ export default function AdminDashboardPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Edit CSR Partner Dialog */}
+      <Dialog open={isEditCSROpen} onOpenChange={setIsEditCSROpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit CSR Partner</DialogTitle>
+            <DialogDescription>
+              Update CSR partner information
+            </DialogDescription>
+          </DialogHeader>
+          {editingCSR && (
+            <form onSubmit={handleEditCSR} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-companyName">Company Name</Label>
+                  <Input
+                    id="edit-companyName"
+                    value={editingCSR.companyName}
+                    onChange={(e) =>
+                      setEditingCSR({
+                        ...editingCSR,
+                        companyName: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-contactPersonName">Contact Person</Label>
+                  <Input
+                    id="edit-contactPersonName"
+                    value={editingCSR.contactPersonName}
+                    onChange={(e) =>
+                      setEditingCSR({
+                        ...editingCSR,
+                        contactPersonName: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-contactEmail">Contact Email</Label>
+                  <Input
+                    id="edit-contactEmail"
+                    type="email"
+                    value={editingCSR.contactEmail}
+                    onChange={(e) =>
+                      setEditingCSR({
+                        ...editingCSR,
+                        contactEmail: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-contactPhone">Contact Phone</Label>
+                  <Input
+                    id="edit-contactPhone"
+                    value={editingCSR.contactPhone}
+                    onChange={(e) =>
+                      setEditingCSR({
+                        ...editingCSR,
+                        contactPhone: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-city">City</Label>
+                  <Input
+                    id="edit-city"
+                    value={editingCSR.city}
+                    onChange={(e) =>
+                      setEditingCSR({ ...editingCSR, city: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setIsEditCSROpen(false);
+                    setEditingCSR(null);
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit">Save Changes</Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Restaurant Dialog */}
+      <Dialog
+        open={isEditRestaurantOpen}
+        onOpenChange={setIsEditRestaurantOpen}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Restaurant</DialogTitle>
+            <DialogDescription>Update restaurant information</DialogDescription>
+          </DialogHeader>
+          {editingRestaurant && (
+            <form onSubmit={handleEditRestaurant} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-name">Restaurant Name</Label>
+                  <Input
+                    id="edit-name"
+                    value={editingRestaurant.name}
+                    onChange={(e) =>
+                      setEditingRestaurant({
+                        ...editingRestaurant,
+                        name: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-rest-city">City</Label>
+                  <Input
+                    id="edit-rest-city"
+                    value={editingRestaurant.city || ""}
+                    onChange={(e) =>
+                      setEditingRestaurant({
+                        ...editingRestaurant,
+                        city: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-2 col-span-2">
+                  <Label htmlFor="edit-phone">Phone</Label>
+                  <Input
+                    id="edit-phone"
+                    value={editingRestaurant.phone || ""}
+                    onChange={(e) =>
+                      setEditingRestaurant({
+                        ...editingRestaurant,
+                        phone: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-2 col-span-2">
+                  <Label>Email (Read-only)</Label>
+                  <Input value={editingRestaurant.email} disabled />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setIsEditRestaurantOpen(false);
+                    setEditingRestaurant(null);
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit">Save Changes</Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete {deleteTarget?.name}. This action
+              cannot be undone.
+              {deleteTarget?.type === "csr" &&
+                " All associated payments and impact videos will also be affected."}
+              {deleteTarget?.type === "restaurant" &&
+                " All associated donations and payments will also be affected."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete();
+              }}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="size-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

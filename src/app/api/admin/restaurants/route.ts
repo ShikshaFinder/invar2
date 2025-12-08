@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session || session.user.role !== "ADMIN") {
+    if (!session || !session.user || session.user.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
@@ -53,6 +53,85 @@ export async function GET(req: Request) {
     console.error("[ADMIN_RESTAURANTS_GET_ERROR]", error);
     return NextResponse.json(
       { success: false, error: "Failed to fetch restaurants" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || !session.user || session.user.role !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const body = await req.json();
+    const { id, name, city, phone } = body;
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, error: "Restaurant ID required" },
+        { status: 400 }
+      );
+    }
+
+    const updateData: any = {};
+    if (name) updateData.name = name;
+    if (city !== undefined) updateData.city = city;
+    if (phone !== undefined) updateData.phone = phone;
+
+    const restaurant = await prisma.restaurant.update({
+      where: { id },
+      data: updateData,
+    });
+
+    return NextResponse.json({ success: true, restaurant });
+  } catch (error) {
+    console.error("[ADMIN_RESTAURANTS_PATCH_ERROR]", error);
+    return NextResponse.json(
+      { success: false, error: "Failed to update restaurant" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || !session.user || session.user.role !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, error: "Restaurant ID required" },
+        { status: 400 }
+      );
+    }
+
+    await prisma.restaurant.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Restaurant deleted successfully",
+    });
+  } catch (error) {
+    console.error("[ADMIN_RESTAURANTS_DELETE_ERROR]", error);
+    return NextResponse.json(
+      { success: false, error: "Failed to delete restaurant" },
       { status: 500 }
     );
   }
