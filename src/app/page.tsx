@@ -19,11 +19,9 @@ import { cn } from "@/lib/utils";
 export default function Home() {
   return (
     <>
-      {/* Hero Section */}
       <Section variant="default" className="pt-0 pb-0 relative overflow-hidden min-h-[650px] md:min-h-[750px] flex items-center">
-        {/* Background Image */}
         <div className="absolute inset-0 z-0">
-        <Image
+          <Image
             src="/images/hero-image.jpg"
             alt="Bhamasha Trust - Converting Surplus Food into Life"
             fill
@@ -74,7 +72,7 @@ export default function Home() {
               >
                 We rescue surplus food from restaurants, dairies, bakeries, and hotels. We donate safe food to humans, feed animals, create compost, and help companies fulfill CSR obligations with transparent reporting.
               </motion.p>
-            
+
 
               {/* CTA Buttons */}
               <motion.div
@@ -191,7 +189,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <ScrollReveal>
-              <motion.div 
+              <motion.div
                 className="relative h-64 md:h-80 rounded-2xl overflow-hidden group"
                 whileHover={{ scale: 1.02 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
@@ -212,7 +210,7 @@ export default function Home() {
               </motion.div>
             </ScrollReveal>
             <ScrollReveal delay={0.1}>
-              <motion.div 
+              <motion.div
                 className="relative h-64 md:h-80 rounded-2xl overflow-hidden group"
                 whileHover={{ scale: 1.02 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
@@ -526,7 +524,7 @@ export default function Home() {
                 </Link>
               </Button>
             </motion.div>
-        </div>
+          </div>
         </ScrollReveal>
       </Section>
 
