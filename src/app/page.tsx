@@ -30,7 +30,6 @@ export default function Home() {
             quality={90}
             sizes="100vw"
           />
-          {/* Moderate overlay for better text readability */}
           <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/50 to-black/40" />
         </div>
 
