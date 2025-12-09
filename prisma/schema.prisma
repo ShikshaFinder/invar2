@@ -172,16 +172,22 @@ model Restaurant {
 }
 
 model FoodDonation {
-  id               String      @id @default(cuid()) @map("_id")
-  images           String[]
-  foodType         String
-  weightKg         Float
-  peopleCount      Int
-  pickupReadyTime  DateTime
-  comments         String?
-  status           String      @default("pending") // pending, verified, picked, delivered, cancelled
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  id                    String      @id @default(cuid()) @map("_id")
+  images                String[]
+  foodType              String
+  weightKg              Float
+  peopleCount           Int
+  pickupReadyTime       DateTime
+  comments              String?
+  expectedAmount        Float?      // Expected payment amount from restaurant
+  negotiatedAmount      Float?      // Negotiated amount by admin
+  finalAmount           Float?      // Final payment amount
+  paymentStatus         String      @default("unpaid") // unpaid, negotiating, pending_approval, approved, rejected, paid
+  negotiationResponse   String?     // Restaurant's response to negotiation
+  negotiationNote       String?     // Admin's note during negotiation
+  status                String      @default("pending") // pending, verified, picked, delivered, cancelled
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
 
   restaurantId     String
   restaurant       Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
@@ -189,6 +195,7 @@ model FoodDonation {
   @@index([status])
   @@index([createdAt])
   @@index([restaurantId])
+  @@index([paymentStatus])
 }
 
 model CSRPartner {

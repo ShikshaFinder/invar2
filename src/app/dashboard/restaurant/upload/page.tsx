@@ -53,6 +53,10 @@ const uploadFormSchema = z.object({
   pickupReadyTime: z
     .string()
     .min(1, "Please specify when the food will be ready"),
+  expectedAmount: z
+    .number()
+    .positive("Amount must be greater than 0")
+    .optional(),
   comments: z.string().optional(),
 });
 
@@ -71,6 +75,7 @@ export default function UploadFoodPage() {
       weight: 0,
       peopleCount: 0,
       pickupReadyTime: "",
+      expectedAmount: undefined,
       comments: "",
     },
   });
@@ -266,6 +271,38 @@ export default function UploadFoodPage() {
                     )}
                   />
                 </div>
+
+                {/* Expected Amount */}
+                <FormField
+                  control={form.control}
+                  name="expectedAmount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Expected Payment Amount (₹)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder="e.g., 1000"
+                          {...field}
+                          value={field.value ?? ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            field.onChange(
+                              value ? parseFloat(value) : undefined
+                            );
+                          }}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Optional: Specify the amount you expect to receive for
+                        this donation
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 {/* Pickup Ready Time */}
                 <FormField

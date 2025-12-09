@@ -125,6 +125,18 @@ export default function CSRContributionsPage() {
   };
 
   const downloadReceipt = (transaction: Contribution) => {
+    // Check if transaction is approved
+    if (
+      transaction.status !== "approved" &&
+      transaction.status !== "completed"
+    ) {
+      toast.error("Receipt Not Available", {
+        description:
+          "This transaction must be approved by admin before you can download the receipt.",
+      });
+      return;
+    }
+
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
@@ -438,6 +450,10 @@ export default function CSRContributionsPage() {
                     variant="outline"
                     className="flex-1"
                     onClick={() => downloadReceipt(selectedTransaction)}
+                    disabled={
+                      selectedTransaction.status !== "approved" &&
+                      selectedTransaction.status !== "completed"
+                    }
                   >
                     <Download className="size-4 mr-2" />
                     Download Receipt
@@ -709,6 +725,10 @@ export default function CSRContributionsPage() {
                             e.stopPropagation();
                             downloadReceipt(contribution);
                           }}
+                          disabled={
+                            contribution.status !== "approved" &&
+                            contribution.status !== "completed"
+                          }
                         >
                           <Download className="size-4" />
                         </Button>

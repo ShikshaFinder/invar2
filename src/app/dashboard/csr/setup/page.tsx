@@ -207,6 +207,7 @@ export default function CSRSetupPage() {
                       </SelectItem>
                       <SelectItem value="10Cr+">₹10 Crores+</SelectItem>
                     </SelectContent>
+                  </Select>
                 </div>
 
                 {/* Submit Button */}
