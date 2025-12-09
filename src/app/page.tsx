@@ -103,7 +103,7 @@ export default function Home() {
                     size="lg"
                     className="bg-white/10 backdrop-blur-md border-2 border-white/30 text-white hover:bg-white/20 hover:border-white/50 transition-all duration-300 text-base md:text-lg font-semibold px-8 md:px-10 py-5 md:py-6 rounded-lg shadow-xl hover:shadow-2xl"
                   >
-                    <Link href="/restaurants">For Restaurants</Link>
+                    <Link href="/restaurants#restaurant-form">For Food Partners</Link>
                   </Button>
                 </motion.div>
               </motion.div>
@@ -318,8 +318,8 @@ export default function Home() {
       <Section variant="accent" id="restaurants-preview">
         <ScrollReveal>
           <SectionHeader
-            title="For Restaurants & Food Businesses"
-            description="Join our network and turn your surplus food into social impact"
+            title="For Food Partners"
+            description="Join our network and turn your surplus food into meaningful impact"
             align="left"
           />
         </ScrollReveal>
@@ -384,8 +384,8 @@ export default function Home() {
               size="lg"
               className="bg-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-deep)] text-white shadow-lg"
             >
-              <Link href="/restaurants">
-                Partner With Us
+              <Link href="/restaurants#restaurant-form">
+                Register as Food Partner
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -538,8 +538,8 @@ export default function Home() {
               href: "/csr",
             }}
             secondaryAction={{
-              label: "Join as Restaurant",
-              href: "/restaurants",
+              label: "Register as Food Partner",
+              href: "/restaurants#restaurant-form",
             }}
             variant="gradient-primary"
           />

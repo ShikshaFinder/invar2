@@ -28,66 +28,66 @@ export default function RestaurantsPage() {
         <div className="relative z-10 w-full">
           <ScrollReveal>
             <div className="max-w-4xl mx-auto text-center space-y-6 px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-            <motion.h1
-              className="text-4xl md:text-5xl lg:text-6xl font-bold"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              Turn Your Surplus Food into{" "}
-              <motion.span
-                className="text-[var(--bhamasha-accent-dark)]"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
+              <motion.h1
+                className="text-4xl md:text-5xl lg:text-6xl font-bold"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
               >
-                Social Impact
-              </motion.span>
-            </motion.h1>
-            <motion.p
-              className="text-xl md:text-2xl text-muted-foreground"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-            >
-              As a restaurant owner, chef, or food business manager, you know the challenge of managing surplus food. Let's turn that challenge into opportunity—reduce waste, save on disposal costs, improve your brand reputation, and get recognized as a Waste-Free Partner. Simple pickup scheduling that works around your operations.
-            </motion.p>
-            <motion.div
-              className="flex flex-col sm:flex-row gap-4 justify-center"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <motion.div 
-                whileHover={{ scale: 1.02 }} 
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-              >
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-deep)] text-white shadow-lg"
+                Turn Your Surplus Food into{" "}
+                <motion.span
+                  className="text-[var(--bhamasha-accent-dark)]"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
                 >
-                  <Link href="/contact">Join Our Network</Link>
-                </Button>
-              </motion.div>
-              <motion.div 
-                whileHover={{ scale: 1.02 }} 
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
+                  Meaningful Impact
+                </motion.span>
+              </motion.h1>
+              <motion.p
+                className="text-xl md:text-2xl text-muted-foreground"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
               >
-                <Button 
-                  asChild 
-                  size="lg" 
-                  variant="outline"
-                  className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] hover:border-[var(--bhamasha-accent-vibrant)] font-semibold"
+                Whether you run a restaurant, dairy, bakery, sweet shop, hotel, or wedding catering service—you know the challenge of managing surplus food. Let's turn that challenge into opportunity. Reduce waste, save on disposal costs, improve your brand reputation, and get recognized as a Waste-Free Partner. Simple pickup scheduling that works around your operations.
+              </motion.p>
+              <motion.div
+                className="flex flex-col sm:flex-row gap-4 justify-center"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
                 >
-                  <Link href="/#how-it-works">How It Works</Link>
-                </Button>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="bg-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-deep)] text-white shadow-lg"
+                  >
+                    <Link href="/contact">Join Our Network</Link>
+                  </Button>
+                </motion.div>
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
+                >
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] hover:border-[var(--bhamasha-accent-vibrant)] font-semibold"
+                  >
+                    <Link href="/#how-it-works">How It Works</Link>
+                  </Button>
+                </motion.div>
               </motion.div>
-            </motion.div>
-          </div>
-        </ScrollReveal>
+            </div>
+          </ScrollReveal>
         </div>
       </Section>
 
@@ -95,8 +95,8 @@ export default function RestaurantsPage() {
       <Section variant="default" id="benefits">
         <ScrollReveal>
           <SectionHeader
-            title="Benefits for Food Businesses"
-            description="Why restaurants, dairies, bakeries, and hotels partner with us"
+            title="Benefits for Food Partners"
+            description="Why restaurants, dairies, bakeries, sweet shops, hotels & wedding caterers partner with us"
           />
         </ScrollReveal>
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
@@ -171,8 +171,8 @@ export default function RestaurantsPage() {
       <Section variant="muted" id="process">
         <ScrollReveal>
           <SectionHeader
-            title="How It Works for Restaurants"
-            description="A simple process from sign-up to impact"
+            title="How It Works for Food Partners"
+            description="A simple signup process from registration to impact"
           />
         </ScrollReveal>
         <StaggerContainer className="max-w-4xl mx-auto space-y-8">
@@ -232,16 +232,20 @@ export default function RestaurantsPage() {
       <Section variant="default" id="business-types">
         <ScrollReveal>
           <SectionHeader
-            title="We Work With All Food Businesses"
-            description="Restaurants, dairies, bakeries, hotels, and more"
+            title="We Work With All Food Partners"
+            description="Restaurants, dairies, bakeries, sweet shops, hotels, wedding caterers & more"
           />
         </ScrollReveal>
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StaggerContainer className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {[
             { name: "Restaurants", icon: "🍽️" },
             { name: "Dairies", icon: "🥛" },
             { name: "Bakeries", icon: "🍞" },
+            { name: "Sweet Shops", icon: "🍬" },
             { name: "Hotels", icon: "🏨" },
+            { name: "Wedding Caterers", icon: "💒" },
+            { name: "Caterers", icon: "🍱" },
+            { name: "Tiffin Services", icon: "🥗" },
           ].map((type) => (
             <motion.div
               key={type.name}
@@ -274,8 +278,8 @@ export default function RestaurantsPage() {
       <Section variant="default" id="restaurant-form">
         <ScrollReveal>
           <SectionHeader
-            title="Join Our Food Rescue Network"
-            description="Fill out the form below and we'll contact you within 24 hours to customize a collection schedule that fits your operations."
+            title="Register as a Food Partner"
+            description="Fill out the form below to signup. We'll contact you within 24 hours to customize a collection schedule that fits your operations."
           />
         </ScrollReveal>
         <div className="max-w-3xl mx-auto">

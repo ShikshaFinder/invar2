@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const navLinks = [
   { href: "/csr", label: "For CSR Teams" },
-  { href: "/restaurants", label: "For Restaurants" },
+  { href: "/restaurants", label: "For Food Partners" },
   { href: "/#impact", label: "Our Impact" },
   { href: "/about", label: "About Trust" },
   { href: "/contact", label: "Contact" },
@@ -82,9 +82,22 @@ export function Navbar() {
             >
               <Button
                 asChild
+                variant="outline"
+                className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] font-semibold"
+              >
+                <Link href="/restaurants#restaurant-form">Food Partner Signup</Link>
+              </Button>
+            </motion.div>
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+            >
+              <Button
+                asChild
                 className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white shadow-lg"
               >
-                <Link href="/contact">Partner in CSR</Link>
+                <Link href="/csr#csr-form">CSR Signup</Link>
               </Button>
             </motion.div>
           </div>
@@ -161,13 +174,23 @@ export function Navbar() {
                   transition={{ delay: 0.6, duration: 0.4, ease: "easeInOut" }}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
+                  className="flex flex-col gap-3"
                 >
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] font-semibold w-full"
+                  >
+                    <Link href="/restaurants#restaurant-form" onClick={() => setIsMobileMenuOpen(false)}>
+                      Food Partner Signup
+                    </Link>
+                  </Button>
                   <Button
                     asChild
                     className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white w-full shadow-lg"
                   >
-                    <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>
-                      Partner in CSR
+                    <Link href="/csr#csr-form" onClick={() => setIsMobileMenuOpen(false)}>
+                      CSR Signup
                     </Link>
                   </Button>
                 </motion.div>
