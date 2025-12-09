@@ -441,7 +441,7 @@ async function main() {
   console.log("\n📊 Summary:");
   console.log(`   - Admin: admin@bhamasha.com / password123`);
   console.log(
-    `   - CSR Partners: ${csrPartners.length} (csr1@techgiants.com, csr2@greenenergy.com, csr3@financialservices.com)`
+    `   - CSR Partners: ${csrPartners.length} ( , csr2@greenenergy.com, csr3@financialservices.com)`
   );
   console.log(`   - Restaurants: ${restaurants.length}`);
   console.log(

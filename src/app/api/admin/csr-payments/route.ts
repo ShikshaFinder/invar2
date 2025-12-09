@@ -98,3 +98,36 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || session.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { id, status } = body;
+
+    if (!id || !status) {
+      return NextResponse.json(
+        { error: "Transaction ID and status required" },
+        { status: 400 }
+      );
+    }
+
+    const payment = await prisma.cSRPayment.update({
+      where: { id },
+      data: { status },
+    });
+
+    return NextResponse.json({ success: true, payment });
+  } catch (error) {
+    console.error("Error updating CSR payment:", error);
+    return NextResponse.json(
+      { error: "Failed to update payment" },
+      { status: 500 }
+    );
+  }
+}

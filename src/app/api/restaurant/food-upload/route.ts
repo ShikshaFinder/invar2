@@ -37,6 +37,12 @@ const uploadFormSchema = z.object({
       },
       { message: "Pickup time must be a valid date/time" }
     ),
+  expectedAmount: z.coerce
+    .number({
+      error: "Amount must be a number",
+    })
+    .positive("Amount must be greater than 0")
+    .optional(),
   comments: z
     .string()
     .max(2000, "Comments cannot exceed 2000 characters")
@@ -90,6 +96,7 @@ export async function POST(req: Request) {
         weightKg: data.weight,
         peopleCount: data.peopleCount,
         pickupReadyTime: new Date(data.pickupReadyTime),
+        expectedAmount: data.expectedAmount ?? null,
         comments: data.comments ?? null,
         restaurantId: restaurant.id,
       },

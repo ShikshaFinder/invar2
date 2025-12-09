@@ -12,6 +12,10 @@ import {
   MoreHorizontal,
   Info,
   Download,
+  IndianRupee,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
 } from "lucide-react";
 import {
   Card,
@@ -56,6 +60,12 @@ type Donation = {
   weightKg?: number | null;
   pickupReadyTime?: string | null;
   comments?: string | null;
+  expectedAmount?: number | null;
+  negotiatedAmount?: number | null;
+  finalAmount?: number | null;
+  paymentStatus?: string;
+  negotiationResponse?: string | null;
+  negotiationNote?: string | null;
 };
 
 const statusConfig: Record<
@@ -172,6 +182,45 @@ export default function DonationHistoryPage() {
   const closeDetails = () => {
     setIsDetailsOpen(false);
     setSelectedDonation(null);
+  };
+
+  const handleNegotiationResponse = async (
+    donationId: string,
+    response: "approved" | "rejected"
+  ) => {
+    try {
+      const res = await fetch("/api/restaurant/donations/respond", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: donationId,
+          response: response,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        // Refresh donations
+        const refreshRes = await fetch("/api/restaurant/food-upload", {
+          method: "GET",
+          cache: "no-store",
+        });
+        const refreshData = await refreshRes.json();
+        if (refreshData.success) {
+          setDonations(refreshData.donations);
+        }
+        alert(
+          response === "approved"
+            ? "Negotiated amount approved!"
+            : "Negotiated amount rejected."
+        );
+      } else {
+        alert(data.error || "Failed to respond to negotiation");
+      }
+    } catch (error) {
+      console.error("Error responding to negotiation:", error);
+      alert("Error responding to negotiation");
+    }
   };
 
   const generateReceipt = (donation: Donation) => {
@@ -474,6 +523,7 @@ export default function DonationHistoryPage() {
                       <TableHead className="font-semibold">
                         Meals Donated
                       </TableHead>
+                      <TableHead className="font-semibold">Payment</TableHead>
                       <TableHead className="font-semibold">Status</TableHead>
                       <TableHead className="font-semibold text-right">
                         Actions
@@ -484,7 +534,7 @@ export default function DonationHistoryPage() {
                     {isLoading && (
                       <TableRow>
                         <TableCell
-                          colSpan={6}
+                          colSpan={7}
                           className="text-center py-8 text-muted-foreground"
                         >
                           Loading donations...
@@ -495,7 +545,7 @@ export default function DonationHistoryPage() {
                     {!isLoading && error && (
                       <TableRow>
                         <TableCell
-                          colSpan={6}
+                          colSpan={7}
                           className="text-center py-8 text-destructive"
                         >
                           {error}
@@ -506,7 +556,7 @@ export default function DonationHistoryPage() {
                     {!isLoading && !error && donations.length === 0 && (
                       <TableRow>
                         <TableCell
-                          colSpan={6}
+                          colSpan={7}
                           className="text-center py-8 text-muted-foreground"
                         >
                           No donations found yet.
@@ -578,6 +628,88 @@ export default function DonationHistoryPage() {
                                   {donation.peopleCount}
                                 </span>
                               </div>
+                            </TableCell>
+                            <TableCell>
+                              {donation.expectedAmount ||
+                              donation.negotiatedAmount ? (
+                                <div className="flex flex-col gap-1">
+                                  {donation.expectedAmount && (
+                                    <div className="flex items-center gap-1 text-sm">
+                                      <IndianRupee className="size-3" />
+                                      <span>
+                                        {donation.expectedAmount.toFixed(2)}
+                                      </span>
+                                    </div>
+                                  )}
+                                  {donation.negotiatedAmount && (
+                                    <div className="text-xs text-blue-600">
+                                      Negotiated: ₹
+                                      {donation.negotiatedAmount.toFixed(2)}
+                                    </div>
+                                  )}
+                                  {donation.paymentStatus ===
+                                    "pending_approval" && (
+                                    <div className="flex gap-1 mt-1">
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        className="h-7 px-2 text-xs text-green-600 hover:text-green-700"
+                                        onClick={() =>
+                                          handleNegotiationResponse(
+                                            donation.id,
+                                            "approved"
+                                          )
+                                        }
+                                      >
+                                        <CheckCircle className="size-3 mr-1" />
+                                        Accept
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        className="h-7 px-2 text-xs text-red-600 hover:text-red-700"
+                                        onClick={() =>
+                                          handleNegotiationResponse(
+                                            donation.id,
+                                            "rejected"
+                                          )
+                                        }
+                                      >
+                                        <XCircle className="size-3 mr-1" />
+                                        Reject
+                                      </Button>
+                                    </div>
+                                  )}
+                                  {donation.paymentStatus === "approved" && (
+                                    <Badge
+                                      variant="default"
+                                      className="text-xs w-fit"
+                                    >
+                                      <CheckCircle className="size-3 mr-1" />
+                                      Approved
+                                    </Badge>
+                                  )}
+                                  {donation.paymentStatus === "paid" && (
+                                    <Badge
+                                      variant="default"
+                                      className="text-xs w-fit"
+                                    >
+                                      Paid
+                                    </Badge>
+                                  )}
+                                  {donation.negotiationNote &&
+                                    donation.paymentStatus ===
+                                      "pending_approval" && (
+                                      <div className="text-xs text-muted-foreground italic mt-1">
+                                        Note: {donation.negotiationNote}
+                                      </div>
+                                    )}
+                                </div>
+                              ) : (
+                                <span className="text-muted-foreground text-sm">
+                                  -
+                                </span>
+                              )}
                             </TableCell>
                             <TableCell>
                               <Badge className={`${status.className} border`}>

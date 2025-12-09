@@ -44,6 +44,11 @@ const navigationItems = [
     icon: <DollarSign className="size-5" />,
   },
   {
+    label: "Impact Videos",
+    href: "/dashboard/csr/impact",
+    icon: <Heart className="size-5" />,
+  },
+  {
     label: "Profile",
     href: "/dashboard/csr/settings",
     icon: <User className="size-5" />,

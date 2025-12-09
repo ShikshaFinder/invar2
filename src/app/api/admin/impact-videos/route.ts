@@ -100,25 +100,69 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { id, status } = body;
+    const { id, ...updateData } = body;
 
-    if (!id || !status) {
-      return NextResponse.json(
-        { error: "Video ID and status required" },
-        { status: 400 }
-      );
+    if (!id) {
+      return NextResponse.json({ error: "Video ID required" }, { status: 400 });
     }
+
+    // Build update object with only provided fields
+    const dataToUpdate: any = {};
+    if (updateData.title !== undefined) dataToUpdate.title = updateData.title;
+    if (updateData.description !== undefined)
+      dataToUpdate.description = updateData.description;
+    if (updateData.videoUrl !== undefined)
+      dataToUpdate.videoUrl = updateData.videoUrl;
+    if (updateData.thumbnailUrl !== undefined)
+      dataToUpdate.thumbnailUrl = updateData.thumbnailUrl;
+    if (updateData.duration !== undefined)
+      dataToUpdate.duration = updateData.duration;
+    if (updateData.peopleImpacted !== undefined)
+      dataToUpdate.peopleImpacted = updateData.peopleImpacted;
+    if (updateData.mealsServed !== undefined)
+      dataToUpdate.mealsServed = updateData.mealsServed;
+    if (updateData.status !== undefined)
+      dataToUpdate.status = updateData.status;
 
     const video = await prisma.impactVideo.update({
       where: { id },
-      data: { status },
+      data: dataToUpdate,
     });
 
-    return NextResponse.json({ video });
+    return NextResponse.json({ success: true, video });
   } catch (error) {
     console.error("Error updating impact video:", error);
     return NextResponse.json(
       { error: "Failed to update video" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || session.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json({ error: "Video ID required" }, { status: 400 });
+    }
+
+    await prisma.impactVideo.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Error deleting impact video:", error);
+    return NextResponse.json(
+      { error: "Failed to delete video" },
       { status: 500 }
     );
   }

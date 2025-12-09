@@ -164,6 +164,12 @@ type FoodDonation = {
   peopleCount: number;
   pickupReadyTime: string;
   comments: string | null;
+  expectedAmount: number | null;
+  negotiatedAmount: number | null;
+  finalAmount: number | null;
+  paymentStatus: string;
+  negotiationResponse: string | null;
+  negotiationNote: string | null;
   status: string;
   createdAt: string;
   restaurant: {
@@ -212,6 +218,15 @@ export default function AdminDashboardPage() {
     RestaurantPayment[]
   >([]);
   const [loadingTransactions, setLoadingTransactions] = useState(false);
+
+  // Negotiation states
+  const [selectedDonation, setSelectedDonation] = useState<FoodDonation | null>(
+    null
+  );
+  const [isNegotiateOpen, setIsNegotiateOpen] = useState(false);
+  const [negotiatedAmount, setNegotiatedAmount] = useState<string>("");
+  const [negotiationNote, setNegotiationNote] = useState<string>("");
+  const [isSubmittingNegotiation, setIsSubmittingNegotiation] = useState(false);
 
   // Form states for restaurant payment
   const [paymentForm, setPaymentForm] = useState({
@@ -289,11 +304,24 @@ export default function AdminDashboardPage() {
   );
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{
-    type: "csr" | "restaurant";
+    type: "csr" | "restaurant" | "video";
     id: string;
     name: string;
   } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Video edit/delete states
+  const [isEditVideoOpen, setIsEditVideoOpen] = useState(false);
+  const [editingVideo, setEditingVideo] = useState<ImpactVideo | null>(null);
+  const [editVideoForm, setEditVideoForm] = useState({
+    title: "",
+    description: "",
+    videoUrl: "",
+    thumbnailUrl: "",
+    peopleImpacted: "",
+    mealsServed: "",
+    duration: "",
+  });
 
   useEffect(() => {
     if (status === "loading") return;
@@ -653,22 +681,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handlePublishVideo = async (videoId: string) => {
-    try {
-      const res = await fetch("/api/admin/impact-videos", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: videoId, status: "published" }),
-      });
-
-      if (res.ok) {
-        fetchImpactVideos();
-      }
-    } catch (error) {
-      console.error("Error publishing video:", error);
-    }
-  };
-
   const handleEditCSR = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingCSR) return;
@@ -738,37 +750,48 @@ export default function AdminDashboardPage() {
     setIsDeleting(true);
 
     try {
-      const endpoint =
-        deleteTarget.type === "csr"
-          ? `/api/admin/csr-partners?id=${deleteTarget.id}`
-          : `/api/admin/restaurants?id=${deleteTarget.id}`;
+      let endpoint = "";
+      if (deleteTarget.type === "csr") {
+        endpoint = `/api/admin/csr-partners?id=${deleteTarget.id}`;
+      } else if (deleteTarget.type === "restaurant") {
+        endpoint = `/api/admin/restaurants?id=${deleteTarget.id}`;
+      } else if (deleteTarget.type === "video") {
+        endpoint = `/api/admin/impact-videos?id=${deleteTarget.id}`;
+      }
 
       const res = await fetch(endpoint, {
         method: "DELETE",
       });
 
       const data = await res.json();
-      if (
-        (deleteTarget.type === "csr" && res.ok) ||
-        (deleteTarget.type === "restaurant" && data.success)
-      ) {
+      if (data.success || res.ok) {
         setDeleteConfirmOpen(false);
         setDeleteTarget(null);
         if (deleteTarget.type === "csr") {
           fetchCSRPartners();
-        } else {
+        } else if (deleteTarget.type === "restaurant") {
           fetchRestaurants();
+        } else if (deleteTarget.type === "video") {
+          fetchImpactVideos();
         }
         alert(
           `${
-            deleteTarget.type === "csr" ? "CSR partner" : "Restaurant"
+            deleteTarget.type === "csr"
+              ? "CSR partner"
+              : deleteTarget.type === "restaurant"
+              ? "Restaurant"
+              : "Impact video"
           } deleted successfully!`
         );
       } else {
         alert(
           data.error ||
             `Failed to delete ${
-              deleteTarget.type === "csr" ? "CSR partner" : "restaurant"
+              deleteTarget.type === "csr"
+                ? "CSR partner"
+                : deleteTarget.type === "restaurant"
+                ? "restaurant"
+                : "video"
             }`
         );
       }
@@ -779,6 +802,210 @@ export default function AdminDashboardPage() {
       setIsDeleting(false);
     }
   };
+
+  const handleEditVideo = (video: ImpactVideo) => {
+    setEditingVideo(video);
+    setEditVideoForm({
+      title: video.title,
+      description: video.description || "",
+      videoUrl: video.videoUrl,
+      thumbnailUrl: video.thumbnailUrl || "",
+      peopleImpacted: video.peopleImpacted?.toString() || "",
+      mealsServed: video.mealsServed?.toString() || "",
+      duration: video.duration?.toString() || "",
+    });
+    setIsEditVideoOpen(true);
+  };
+
+  const handleUpdateVideo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingVideo) return;
+
+    try {
+      const res = await fetch("/api/admin/impact-videos", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingVideo.id,
+          title: editVideoForm.title,
+          description: editVideoForm.description || null,
+          videoUrl: editVideoForm.videoUrl,
+          thumbnailUrl: editVideoForm.thumbnailUrl || null,
+          peopleImpacted: editVideoForm.peopleImpacted
+            ? parseInt(editVideoForm.peopleImpacted)
+            : null,
+          mealsServed: editVideoForm.mealsServed
+            ? parseInt(editVideoForm.mealsServed)
+            : null,
+          duration: editVideoForm.duration
+            ? parseInt(editVideoForm.duration)
+            : null,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        setIsEditVideoOpen(false);
+        setEditingVideo(null);
+        fetchImpactVideos();
+        alert("Video updated successfully!");
+      } else {
+        alert(data.error || "Failed to update video");
+      }
+    } catch (error) {
+      console.error("Error updating video:", error);
+      alert("Error updating video");
+    }
+  };
+
+  const handlePublishVideo = async (videoId: string) => {
+    try {
+      const res = await fetch("/api/admin/impact-videos", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: videoId,
+          status: "published",
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        fetchImpactVideos();
+        alert("Video published successfully!");
+      } else {
+        alert(data.error || "Failed to publish video");
+      }
+    } catch (error) {
+      console.error("Error publishing video:", error);
+      alert("Error publishing video");
+    }
+  };
+
+  const handleApproveCSRTransaction = async (transactionId: string) => {
+    try {
+      const res = await fetch("/api/admin/csr-payments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: transactionId,
+          status: "approved",
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        // Refresh CSR transactions
+        if (selectedCSRId) {
+          const txRes = await fetch(
+            `/api/admin/csr-partners/${selectedCSRId}/transactions`
+          );
+          const txData = await txRes.json();
+          setCSRTransactions(txData.transactions || []);
+        }
+        alert("Transaction approved successfully!");
+      } else {
+        alert(data.error || "Failed to approve transaction");
+      }
+    } catch (error) {
+      console.error("Error approving transaction:", error);
+      alert("Error approving transaction");
+    }
+  };
+
+  // CSR Transactions Table Columns
+  const csrTransactionColumns = useMemo<ColumnDef<any>[]>(
+    () => [
+      {
+        accessorKey: "amount",
+        header: "Amount",
+        cell: ({ row }) => (
+          <span className="font-semibold text-blue-600">
+            {formatCurrency(row.getValue("amount"))}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "paymentDate",
+        header: "Payment Date",
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap">
+            {formatDate(row.getValue("paymentDate"))}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "paymentMethod",
+        header: "Method",
+        cell: ({ row }) => (
+          <Badge variant="outline">{row.getValue("paymentMethod")}</Badge>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) => (
+          <Badge
+            variant={
+              row.getValue("status") === "completed" ||
+              row.getValue("status") === "received" ||
+              row.getValue("status") === "approved"
+                ? "default"
+                : "secondary"
+            }
+          >
+            {row.getValue("status")}
+          </Badge>
+        ),
+      },
+      {
+        accessorKey: "transactionRef",
+        header: "Reference",
+        cell: ({ row }) => (
+          <span className="text-xs font-mono text-muted-foreground">
+            {row.getValue("transactionRef") || "-"}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "description",
+        header: "Description",
+        cell: ({ row }) => (
+          <span className="text-sm">{row.getValue("description") || "-"}</span>
+        ),
+      },
+      {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => {
+          const status = row.getValue("status") as string;
+          const transactionId = (row.original as any).id;
+          return (
+            <div className="flex gap-2">
+              {status !== "approved" && status !== "completed" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-green-600 hover:text-green-700"
+                  onClick={() => handleApproveCSRTransaction(transactionId)}
+                >
+                  <CheckCircle className="size-4 mr-1" />
+                  Approve
+                </Button>
+              )}
+              {status === "approved" && (
+                <span className="text-xs text-green-600 flex items-center gap-1">
+                  <CheckCircle className="size-4" />
+                  Approved
+                </span>
+              )}
+            </div>
+          );
+        },
+      },
+    ],
+    []
+  );
 
   const handleUpdateDonationStatus = async (
     donationId: string,
@@ -801,6 +1028,94 @@ export default function AdminDashboardPage() {
     } catch (error) {
       console.error("Error updating donation status:", error);
       alert("Error updating donation status");
+    }
+  };
+
+  const handleNegotiate = async () => {
+    if (!selectedDonation || !negotiatedAmount) return;
+
+    setIsSubmittingNegotiation(true);
+    try {
+      const res = await fetch("/api/admin/donations/negotiate", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: selectedDonation.id,
+          negotiatedAmount: parseFloat(negotiatedAmount),
+          negotiationNote: negotiationNote,
+        }),
+      });
+
+      const data = await res.json();
+      console.log("Negotiation response:", data);
+      
+      if (data.success) {
+        await fetchFoodDonations();
+        setIsNegotiateOpen(false);
+        setSelectedDonation(null);
+        setNegotiatedAmount("");
+        setNegotiationNote("");
+        alert("Negotiation proposal sent to restaurant for approval!");
+      } else {
+        console.error("Negotiation failed:", data);
+        alert(`Failed: ${data.error}${data.details ? ` - ${data.details}` : ''}`);
+      }
+    } catch (error) {
+      console.error("Error negotiating amount:", error);
+      alert(`Error negotiating amount: ${error}`);
+    } finally {
+      setIsSubmittingNegotiation(false);
+    }
+  };
+
+  const handlePayDonation = async (donation: FoodDonation) => {
+    // Only allow payment if approved by restaurant or no negotiation happened
+    if (donation.paymentStatus === "pending_approval") {
+      alert("Waiting for restaurant to approve the negotiated amount");
+      return;
+    }
+
+    if (donation.paymentStatus === "rejected") {
+      alert(
+        "Restaurant rejected the negotiated amount. Please renegotiate or use expected amount."
+      );
+      return;
+    }
+
+    const finalAmount = donation.negotiatedAmount || donation.expectedAmount;
+    if (!finalAmount) return;
+
+    const confirmPay = confirm(
+      `Confirm payment of ₹${finalAmount.toFixed(2)} to ${
+        donation.restaurant.name
+      }?`
+    );
+    if (!confirmPay) return;
+
+    try {
+      const res = await fetch("/api/admin/donations/pay", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: donation.id,
+          finalAmount: finalAmount,
+        }),
+      });
+
+      const data = await res.json();
+      console.log("Payment response:", data);
+      
+      if (data.success) {
+        await fetchFoodDonations();
+        alert("Payment processed successfully!");
+      } else {
+        console.error("Payment failed:", data);
+        alert(`Failed: ${data.error}${data.details ? ` - ${data.details}` : ''}`);
+      }
+    } catch (error) {
+      console.error("Error processing payment:", error);
+      alert(`Error processing payment: ${error}`);
+      alert("Error processing payment");
     }
   };
 
@@ -1329,6 +1644,8 @@ export default function AdminDashboardPage() {
                     <TableHead>Food Type</TableHead>
                     <TableHead>Weight (kg)</TableHead>
                     <TableHead>People Count</TableHead>
+                    <TableHead>Expected Amount</TableHead>
+                    <TableHead>Payment Status</TableHead>
                     <TableHead>Pickup Time</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
@@ -1351,6 +1668,52 @@ export default function AdminDashboardPage() {
                       <TableCell>{donation.weightKg} kg</TableCell>
                       <TableCell>{donation.peopleCount}</TableCell>
                       <TableCell>
+                        {donation.expectedAmount ? (
+                          <div className="flex items-center gap-1">
+                            <IndianRupee className="size-3" />
+                            <span>{donation.expectedAmount.toFixed(2)}</span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                        {donation.negotiatedAmount && (
+                          <div className="text-xs text-blue-600 flex items-center gap-1 mt-1">
+                            <span>
+                              Negotiated: ₹
+                              {donation.negotiatedAmount.toFixed(2)}
+                            </span>
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1">
+                          <Badge
+                            variant={
+                              donation.paymentStatus === "paid"
+                                ? "default"
+                                : donation.paymentStatus === "approved"
+                                ? "default"
+                                : donation.paymentStatus === "pending_approval"
+                                ? "secondary"
+                                : donation.paymentStatus === "rejected"
+                                ? "destructive"
+                                : "outline"
+                            }
+                          >
+                            {donation.paymentStatus === "pending_approval"
+                              ? "Pending Restaurant Approval"
+                              : donation.paymentStatus === "approved"
+                              ? "Approved by Restaurant"
+                              : donation.paymentStatus}
+                          </Badge>
+                          {donation.negotiationResponse === "rejected" && (
+                            <span className="text-xs text-red-600">
+                              Restaurant rejected negotiation
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
                         <div className="flex items-center gap-1">
                           <Clock className="size-3 text-muted-foreground" />
                           <span className="text-sm">
@@ -1372,42 +1735,120 @@ export default function AdminDashboardPage() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-2">
-                          {donation.status === "pending" && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() =>
-                                handleUpdateDonationStatus(
-                                  donation.id,
-                                  "picked"
-                                )
-                              }
-                            >
-                              <Package className="size-4 mr-1" />
-                              Mark Picked
-                            </Button>
-                          )}
-                          {donation.status === "picked" && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-green-600 hover:text-green-700"
-                              onClick={() =>
-                                handleUpdateDonationStatus(
-                                  donation.id,
-                                  "delivered"
-                                )
-                              }
-                            >
-                              <CheckCircle className="size-4 mr-1" />
-                              Mark Delivered
-                            </Button>
-                          )}
-                          {donation.status === "delivered" && (
+                        <div className="flex flex-col gap-2">
+                          <div className="flex items-center gap-2">
+                            {donation.status === "pending" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() =>
+                                  handleUpdateDonationStatus(
+                                    donation.id,
+                                    "picked"
+                                  )
+                                }
+                              >
+                                <Package className="size-4 mr-1" />
+                                Mark Picked
+                              </Button>
+                            )}
+                            {donation.status === "picked" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-green-600 hover:text-green-700"
+                                onClick={() =>
+                                  handleUpdateDonationStatus(
+                                    donation.id,
+                                    "delivered"
+                                  )
+                                }
+                              >
+                                <CheckCircle className="size-4 mr-1" />
+                                Mark Delivered
+                              </Button>
+                            )}
+                            {donation.status === "delivered" && (
+                              <span className="text-sm text-green-600 flex items-center gap-1">
+                                <CheckCircle className="size-4" />
+                                Completed
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Payment Actions - Show if expectedAmount exists and not paid */}
+                          {donation.expectedAmount &&
+                            donation.paymentStatus !== "paid" && (
+                              <div className="flex flex-col gap-2">
+                                {/* Debug info - remove after testing */}
+                                <span className="text-xs text-gray-500">
+                                  Status:{" "}
+                                  {donation.paymentStatus || "undefined"}
+                                </span>
+
+                                {/* Show negotiate button only if unpaid or rejected */}
+                                {(!donation.paymentStatus ||
+                                  donation.paymentStatus === "unpaid" ||
+                                  donation.paymentStatus === "rejected") && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-blue-600 hover:text-blue-700"
+                                    onClick={() => {
+                                      setSelectedDonation(donation);
+                                      setNegotiatedAmount(
+                                        donation.expectedAmount?.toString() ||
+                                          ""
+                                      );
+                                      setNegotiationNote("");
+                                      setIsNegotiateOpen(true);
+                                    }}
+                                  >
+                                    <Handshake className="size-4 mr-1" />
+                                    {donation.paymentStatus === "rejected"
+                                      ? "Renegotiate"
+                                      : "Negotiate"}
+                                  </Button>
+                                )}
+
+                                {/* Show waiting message when pending approval */}
+                                {donation.paymentStatus ===
+                                  "pending_approval" && (
+                                  <span className="text-sm text-blue-600 flex items-center gap-1">
+                                    <Clock className="size-4" />
+                                    Waiting for restaurant approval
+                                  </span>
+                                )}
+
+                                {/* Show pay button only if approved or unpaid (direct pay) */}
+                                {(!donation.paymentStatus ||
+                                  donation.paymentStatus === "unpaid" ||
+                                  donation.paymentStatus === "approved") && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-green-600 hover:text-green-700"
+                                    onClick={() => handlePayDonation(donation)}
+                                  >
+                                    <DollarSign className="size-4 mr-1" />
+                                    Pay{" "}
+                                    {donation.negotiatedAmount
+                                      ? `₹${donation.negotiatedAmount.toFixed(
+                                          2
+                                        )}`
+                                      : `₹${donation.expectedAmount.toFixed(
+                                          2
+                                        )}`}
+                                  </Button>
+                                )}
+                              </div>
+                            )}
+
+                          {/* Show paid status */}
+                          {donation.paymentStatus === "paid" && (
                             <span className="text-sm text-green-600 flex items-center gap-1">
                               <CheckCircle className="size-4" />
-                              Completed
+                              Payment Completed
                             </span>
                           )}
                         </div>
@@ -1595,24 +2036,52 @@ export default function AdminDashboardPage() {
                           </p>
                         )}
                       </div>
-                      {video.status === "draft" && (
+                      <div className="flex gap-2">
+                        {video.status === "draft" && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => handleEditVideo(video)}
+                            >
+                              <Pencil className="size-4 mr-1" />
+                              Edit
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="flex-1"
+                              onClick={() => handlePublishVideo(video.id)}
+                            >
+                              Publish
+                            </Button>
+                          </>
+                        )}
                         <Button
                           size="sm"
-                          className="w-full mt-2"
-                          onClick={() => handlePublishVideo(video.id)}
+                          variant="outline"
+                          className="flex-1"
+                          onClick={() => window.open(video.videoUrl, "_blank")}
                         >
-                          Publish
+                          <Eye className="size-4 mr-1" />
+                          View
                         </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => window.open(video.videoUrl, "_blank")}
-                      >
-                        <Eye className="size-4 mr-2" />
-                        View Video
-                      </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-red-600 hover:text-red-700"
+                          onClick={() => {
+                            setDeleteTarget({
+                              type: "video",
+                              id: video.id,
+                              name: video.title,
+                            });
+                            setDeleteConfirmOpen(true);
+                          }}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 ))}
@@ -2009,6 +2478,136 @@ export default function AdminDashboardPage() {
         </DialogContent>
       </Dialog>
 
+      {/* Edit Impact Video Dialog */}
+      <Dialog open={isEditVideoOpen} onOpenChange={setIsEditVideoOpen}>
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Impact Video</DialogTitle>
+            <DialogDescription>
+              Update the details of this draft impact video
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleUpdateVideo} className="space-y-4">
+            <div>
+              <Label htmlFor="editVideoTitle">Video Title</Label>
+              <Input
+                id="editVideoTitle"
+                value={editVideoForm.title}
+                onChange={(e) =>
+                  setEditVideoForm({ ...editVideoForm, title: e.target.value })
+                }
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="editVideoDescription">Description</Label>
+              <Textarea
+                id="editVideoDescription"
+                value={editVideoForm.description}
+                onChange={(e) =>
+                  setEditVideoForm({
+                    ...editVideoForm,
+                    description: e.target.value,
+                  })
+                }
+                rows={3}
+              />
+            </div>
+            <div>
+              <Label htmlFor="editVideoUrl">Video URL</Label>
+              <Input
+                id="editVideoUrl"
+                type="url"
+                value={editVideoForm.videoUrl}
+                onChange={(e) =>
+                  setEditVideoForm({
+                    ...editVideoForm,
+                    videoUrl: e.target.value,
+                  })
+                }
+                placeholder="https://youtube.com/..."
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="editThumbnailUrl">Thumbnail URL</Label>
+              <Input
+                id="editThumbnailUrl"
+                type="url"
+                value={editVideoForm.thumbnailUrl}
+                onChange={(e) =>
+                  setEditVideoForm({
+                    ...editVideoForm,
+                    thumbnailUrl: e.target.value,
+                  })
+                }
+                placeholder="https://..."
+              />
+            </div>
+            <div>
+              <Label htmlFor="editPeopleImpacted">People Impacted</Label>
+              <Input
+                id="editPeopleImpacted"
+                type="number"
+                value={editVideoForm.peopleImpacted}
+                onChange={(e) =>
+                  setEditVideoForm({
+                    ...editVideoForm,
+                    peopleImpacted: e.target.value,
+                  })
+                }
+                placeholder="100"
+              />
+            </div>
+            <div>
+              <Label htmlFor="editMealsServed">Meals Served</Label>
+              <Input
+                id="editMealsServed"
+                type="number"
+                value={editVideoForm.mealsServed}
+                onChange={(e) =>
+                  setEditVideoForm({
+                    ...editVideoForm,
+                    mealsServed: e.target.value,
+                  })
+                }
+                placeholder="500"
+              />
+            </div>
+            <div>
+              <Label htmlFor="editDuration">Duration (seconds)</Label>
+              <Input
+                id="editDuration"
+                type="number"
+                value={editVideoForm.duration}
+                onChange={(e) =>
+                  setEditVideoForm({
+                    ...editVideoForm,
+                    duration: e.target.value,
+                  })
+                }
+                placeholder="120"
+              />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEditVideoOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="bg-[var(--bhamasha-primary-vibrant)]"
+              >
+                Update Video
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {/* Add CSR Partner Dialog */}
       <Dialog open={isAddCSROpen} onOpenChange={setIsAddCSROpen}>
         <DialogContent className="max-w-md">
@@ -2286,69 +2885,7 @@ export default function AdminDashboardPage() {
           ) : csrTransactions.length > 0 ? (
             <div className="space-y-4 overflow-y-auto flex-1">
               <DataTable
-                columns={[
-                  {
-                    accessorKey: "amount",
-                    header: "Amount",
-                    cell: ({ row }) => (
-                      <span className="font-semibold text-blue-600">
-                        {formatCurrency(row.getValue("amount"))}
-                      </span>
-                    ),
-                  },
-                  {
-                    accessorKey: "paymentDate",
-                    header: "Payment Date",
-                    cell: ({ row }) => (
-                      <span className="whitespace-nowrap">
-                        {formatDate(row.getValue("paymentDate"))}
-                      </span>
-                    ),
-                  },
-                  {
-                    accessorKey: "paymentMethod",
-                    header: "Method",
-                    cell: ({ row }) => (
-                      <Badge variant="outline">
-                        {row.getValue("paymentMethod")}
-                      </Badge>
-                    ),
-                  },
-                  {
-                    accessorKey: "status",
-                    header: "Status",
-                    cell: ({ row }) => (
-                      <Badge
-                        variant={
-                          row.getValue("status") === "completed" ||
-                          row.getValue("status") === "received"
-                            ? "default"
-                            : "secondary"
-                        }
-                      >
-                        {row.getValue("status")}
-                      </Badge>
-                    ),
-                  },
-                  {
-                    accessorKey: "transactionRef",
-                    header: "Reference",
-                    cell: ({ row }) => (
-                      <span className="text-xs font-mono text-muted-foreground">
-                        {row.getValue("transactionRef") || "-"}
-                      </span>
-                    ),
-                  },
-                  {
-                    accessorKey: "description",
-                    header: "Description",
-                    cell: ({ row }) => (
-                      <span className="text-sm">
-                        {row.getValue("description") || "-"}
-                      </span>
-                    ),
-                  },
-                ]}
+                columns={csrTransactionColumns}
                 data={csrTransactions}
                 searchKey="transactionRef"
                 searchPlaceholder="Search by reference..."
@@ -2680,6 +3217,101 @@ export default function AdminDashboardPage() {
                 <Button type="submit">Save Changes</Button>
               </div>
             </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Negotiation Dialog */}
+      <Dialog open={isNegotiateOpen} onOpenChange={setIsNegotiateOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Negotiate Payment Amount</DialogTitle>
+            <DialogDescription>
+              Set the negotiated amount for this food donation
+            </DialogDescription>
+          </DialogHeader>
+          {selectedDonation && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Restaurant</Label>
+                <p className="text-sm font-medium">
+                  {selectedDonation.restaurant.name}
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label>Food Type</Label>
+                <p className="text-sm">{selectedDonation.foodType}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Weight</Label>
+                  <p className="text-sm">{selectedDonation.weightKg} kg</p>
+                </div>
+                <div className="space-y-2">
+                  <Label>People Count</Label>
+                  <p className="text-sm">{selectedDonation.peopleCount}</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Expected Amount</Label>
+                <p className="text-sm font-medium flex items-center gap-1">
+                  <IndianRupee className="size-4" />
+                  {selectedDonation.expectedAmount?.toFixed(2)}
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="negotiated-amount">Negotiated Amount (₹)</Label>
+                <Input
+                  id="negotiated-amount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={negotiatedAmount}
+                  onChange={(e) => setNegotiatedAmount(e.target.value)}
+                  placeholder="Enter negotiated amount"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="negotiation-note">
+                  Note to Restaurant (Optional)
+                </Label>
+                <Textarea
+                  id="negotiation-note"
+                  value={negotiationNote}
+                  onChange={(e) => setNegotiationNote(e.target.value)}
+                  placeholder="Explain the negotiated amount..."
+                  className="min-h-20"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setIsNegotiateOpen(false);
+                    setSelectedDonation(null);
+                    setNegotiatedAmount("");
+                    setNegotiationNote("");
+                  }}
+                  disabled={isSubmittingNegotiation}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleNegotiate}
+                  disabled={isSubmittingNegotiation || !negotiatedAmount}
+                >
+                  {isSubmittingNegotiation ? (
+                    <>
+                      <Loader2 className="size-4 mr-2 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Send Proposal to Restaurant"
+                  )}
+                </Button>
+              </div>
+            </div>
           )}
         </DialogContent>
       </Dialog>

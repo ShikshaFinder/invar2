@@ -51,7 +51,7 @@ export async function POST(request: Request) {
           transactionRef,
           description: description || "Fund deposit",
           paymentType: "deposit",
-          status: "completed",
+          status: "pending",
           paymentDate: new Date(),
           csrPartnerId: session.user.csrPartnerId!,
         },
