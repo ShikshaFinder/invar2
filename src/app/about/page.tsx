@@ -1,19 +1,57 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Section } from "@/components/sections/section";
 import { SectionHeader } from "@/components/sections/section-header";
 import { CTABand } from "@/components/sections/cta-band";
+import { Badge } from "@/components/ui/badge";
 import { Heart, Target, Users, Leaf } from "lucide-react";
 
+type GalleryItem = {
+  id: string;
+  imageUrl: string;
+  createdAt: string;
+};
+
 export default function AboutPage() {
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
+
+  useEffect(() => {
+    fetchGalleryItems();
+  }, []);
+
+  const fetchGalleryItems = async () => {
+    try {
+      const response = await fetch("/api/admin/gallery?isActive=true");
+      if (response.ok) {
+        const data = await response.json();
+        setGalleryItems(data.slice(0, 8)); // Show only 8 recent items
+      }
+    } catch (error) {
+      console.error("Error fetching gallery items:", error);
+    }
+  };
+
   return (
     <>
       {/* Hero Section */}
       <Section variant="primary" className="pt-8 md:pt-12">
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold">
-            About <span className="text-[var(--bhamasha-primary-dark)]">Bhamasha Trust</span>
+            About{" "}
+            <span className="text-[var(--bhamasha-primary-dark)]">
+              Bhamasha Trust
+            </span>
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground">
             We're on a mission to transform food waste into life, creating a
@@ -32,18 +70,76 @@ export default function AboutPage() {
         />
         <div className="max-w-3xl mx-auto space-y-6 text-lg text-muted-foreground leading-relaxed">
           <p>
-            Bhamasha Trust was born from a simple observation: while restaurants, dairies, bakeries, and hotels generate significant amounts of surplus food daily, orphanages, animal shelters, and communities struggle with food security. We saw an opportunity to bridge this gap—turning what was considered waste into life-sustaining resources.
+            Bhamasha Trust was born from a simple observation: while
+            restaurants, dairies, bakeries, and hotels generate significant
+            amounts of surplus food daily, orphanages, animal shelters, and
+            communities struggle with food security. We saw an opportunity to
+            bridge this gap—turning what was considered waste into
+            life-sustaining resources.
           </p>
           <p>
-            Founded in Ahmedabad, we started with a vision to ensure that no surplus food goes to waste when it can feed someone in need, support animal welfare, or enrich the soil. What began as a local initiative has grown into a trusted partner for food businesses and CSR teams across the region.
+            Founded in Ahmedabad, we started with a vision to ensure that no
+            surplus food goes to waste when it can feed someone in need, support
+            animal welfare, or enrich the soil. What began as a local initiative
+            has grown into a trusted partner for food businesses and CSR teams
+            across the region.
           </p>
           <p>
-            Our on-ground experience has taught us that trust and transparency are everything. We've built our operations on the principle that every partner—whether a restaurant owner or a CSR director—deserves to see exactly how their contribution creates impact. That's why we provide geo-tagged proof, video updates, and detailed utilization reports.
+            Our on-ground experience has taught us that trust and transparency
+            are everything. We've built our operations on the principle that
+            every partner—whether a restaurant owner or a CSR director—deserves
+            to see exactly how their contribution creates impact. That's why we
+            provide geo-tagged proof, video updates, and detailed utilization
+            reports.
           </p>
           <p>
-            Today, we work with a growing network of food businesses and CSR partners to create measurable social impact. But we remain grounded in our core values: compassion for all living beings, transparency in all operations, and a commitment to creating real, tangible change in our communities.
+            Today, we work with a growing network of food businesses and CSR
+            partners to create measurable social impact. But we remain grounded
+            in our core values: compassion for all living beings, transparency
+            in all operations, and a commitment to creating real, tangible
+            change in our communities.
           </p>
         </div>
+      </Section>
+
+      {/* Gallery Section - Our Impact in Action */}
+      <Section variant="default" id="gallery">
+        <SectionHeader
+          title="Our Work in Action"
+          description="Recent photos from our donation activities"
+        />
+
+        {galleryItems.length === 0 ? (
+          <div className="text-center py-12 text-muted-foreground">
+            No photos available yet. Check back soon!
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {galleryItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="relative aspect-square rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group"
+                >
+                  <Image
+                    src={item.imageUrl}
+                    alt="Donation work photo"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="text-center mt-8">
+              <Link href="/gallery">
+                <Button size="lg" variant="default">
+                  View All Photos
+                </Button>
+              </Link>
+            </div>
+          </>
+        )}
       </Section>
 
       {/* Mission Section */}
@@ -62,7 +158,13 @@ export default function AboutPage() {
             </CardHeader>
             <CardContent>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                To rescue surplus food from businesses and ensure it reaches those who need it most—whether that's feeding humans, supporting animals, or creating compost. We aim to create a sustainable, transparent system that reduces food waste while maximizing social and environmental impact. Our mission is grounded in trust, built on transparency, and driven by compassion for all living beings.
+                To rescue surplus food from businesses and ensure it reaches
+                those who need it most—whether that's feeding humans, supporting
+                animals, or creating compost. We aim to create a sustainable,
+                transparent system that reduces food waste while maximizing
+                social and environmental impact. Our mission is grounded in
+                trust, built on transparency, and driven by compassion for all
+                living beings.
               </p>
             </CardContent>
           </Card>
@@ -104,7 +206,10 @@ export default function AboutPage() {
           ].map((value) => {
             const Icon = value.icon;
             return (
-              <Card key={value.title} className="hover:shadow-lg transition-shadow">
+              <Card
+                key={value.title}
+                className="hover:shadow-lg transition-shadow"
+              >
                 <CardHeader>
                   <Icon className="h-8 w-8 text-[var(--bhamasha-primary)] mb-2" />
                   <CardTitle>{value.title}</CardTitle>
@@ -130,7 +235,8 @@ export default function AboutPage() {
           <p className="text-lg text-muted-foreground leading-relaxed mb-8">
             Bhamasha Trust is run by a dedicated team of trustees, volunteers,
             and staff committed to our mission. We work closely with partner
-            organizations, food businesses, and CSR teams to maximize our impact.
+            organizations, food businesses, and CSR teams to maximize our
+            impact.
           </p>
           <div className="bg-muted/50 rounded-lg p-8">
             <p className="text-muted-foreground">
@@ -158,4 +264,3 @@ export default function AboutPage() {
     </>
   );
 }
-

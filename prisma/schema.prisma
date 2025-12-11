@@ -285,4 +285,15 @@ model CSRPayment {
   @@index([paymentDate])
 }
 
+model DonationGallery {
+  id                String      @id @default(cuid()) @map("_id")
+  imageUrl          String
+  isActive          Boolean     @default(true)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([isActive])
+  @@index([createdAt])
+}
+
 

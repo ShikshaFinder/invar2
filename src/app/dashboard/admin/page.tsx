@@ -1048,7 +1048,7 @@ export default function AdminDashboardPage() {
 
       const data = await res.json();
       console.log("Negotiation response:", data);
-      
+
       if (data.success) {
         await fetchFoodDonations();
         setIsNegotiateOpen(false);
@@ -1058,7 +1058,9 @@ export default function AdminDashboardPage() {
         alert("Negotiation proposal sent to restaurant for approval!");
       } else {
         console.error("Negotiation failed:", data);
-        alert(`Failed: ${data.error}${data.details ? ` - ${data.details}` : ''}`);
+        alert(
+          `Failed: ${data.error}${data.details ? ` - ${data.details}` : ""}`
+        );
       }
     } catch (error) {
       console.error("Error negotiating amount:", error);
@@ -1104,13 +1106,15 @@ export default function AdminDashboardPage() {
 
       const data = await res.json();
       console.log("Payment response:", data);
-      
+
       if (data.success) {
         await fetchFoodDonations();
         alert("Payment processed successfully!");
       } else {
         console.error("Payment failed:", data);
-        alert(`Failed: ${data.error}${data.details ? ` - ${data.details}` : ''}`);
+        alert(
+          `Failed: ${data.error}${data.details ? ` - ${data.details}` : ""}`
+        );
       }
     } catch (error) {
       console.error("Error processing payment:", error);
@@ -1271,13 +1275,14 @@ export default function AdminDashboardPage() {
 
       {/* Main Tabs */}
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="restaurants">Restaurants</TabsTrigger>
           <TabsTrigger value="csr">CSR Partners</TabsTrigger>
           <TabsTrigger value="donations">Food Donations</TabsTrigger>
           <TabsTrigger value="distribute">Distribute Funds</TabsTrigger>
           <TabsTrigger value="videos">Impact Videos</TabsTrigger>
+          <TabsTrigger value="gallery">Gallery</TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
@@ -2096,6 +2101,32 @@ export default function AdminDashboardPage() {
                     </p>
                   </div>
                 )}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Gallery Tab */}
+        <TabsContent value="gallery" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Donation Gallery</CardTitle>
+              <CardDescription>
+                Manage photos from past donations to showcase your impact
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-12">
+                <p className="text-muted-foreground mb-4">
+                  Gallery management has been moved to a dedicated page for
+                  better organization.
+                </p>
+                <Button
+                  onClick={() => router.push("/dashboard/admin/gallery")}
+                  className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-vibrant)]/90"
+                >
+                  Go to Gallery Management
+                </Button>
               </div>
             </CardContent>
           </Card>

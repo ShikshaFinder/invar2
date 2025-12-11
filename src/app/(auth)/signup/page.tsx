@@ -6,7 +6,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
-import { Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Loader2, Heart, Mail, Lock, User, Building2 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
 import { Button } from "@/components/ui/button";
@@ -103,166 +104,207 @@ export default function SignupPage() {
   const handleGoogleSignUp = async () => {
     setServerMessage(null);
     setServerError(null);
-    await signIn("google", { callbackUrl: "/" });
+    await signIn("google", { callbackUrl: "/api/auth/redirect" });
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,_#0f172a,_#020617)] px-4 py-12 text-white">
-      <Card className="w-full max-w-md border-slate-800/70 bg-slate-950/60 text-white backdrop-blur">
-        <CardHeader>
-          <CardTitle>Create your account</CardTitle>
-          <CardDescription className="text-slate-400">
-            We will send you a verification email as soon as you register.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name (optional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        value={field.value ?? ""}
-                        onChange={(event) =>
-                          field.onChange(
-                            event.target.value.length
-                              ? event.target.value
-                              : undefined
-                          )
-                        }
-                        placeholder="Alicia Keys"
-                        className="bg-slate-900/60"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="email"
-                        autoComplete="email"
-                        placeholder="noreply@flavidairysolution.com"
-                        className="bg-slate-900/60"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Account Type</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="bg-slate-900/60">
-                          <SelectValue placeholder="Select account type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="RESTAURANT">
-                          Restaurant Owner
-                        </SelectItem>
-                        <SelectItem value="ADMIN">Administrator</SelectItem>
-                        <SelectItem value="CSR">CSR Partner</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="password"
-                        autoComplete="new-password"
-                        placeholder="••••••••"
-                        className="bg-slate-900/60"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                Create account
-              </Button>
-            </form>
-          </Form>
-
-          <div className="space-y-3">
-            <div className="flex items-center gap-4">
-              <span className="h-px flex-1 bg-slate-800" />
-              <span className="text-xs uppercase tracking-widest text-slate-500">
-                or
-              </span>
-              <span className="h-px flex-1 bg-slate-800" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[var(--bhamasha-primary-soft)] via-white to-[var(--bhamasha-blue-soft)] px-4 py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="w-full max-w-md"
+      >
+        {/* Logo */}
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-flex items-center gap-2">
+            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] flex items-center justify-center">
+              <Heart className="size-6 text-white" />
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full border-slate-700 bg-transparent text-white hover:bg-slate-900"
-              onClick={handleGoogleSignUp}
-            >
-              <FcGoogle className="mr-2 h-5 w-5" />
-              Continue with Google
-            </Button>
-          </div>
+            <span className="text-2xl font-bold text-foreground">Bhamasha Trust</span>
+          </Link>
+        </div>
 
-          {serverMessage && (
-            <p className="rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
-              {serverMessage}
+        <Card className="border-border/40 bg-white/80 backdrop-blur-sm shadow-xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold text-foreground">Create your account</CardTitle>
+            <CardDescription className="text-muted-foreground">
+              Join us in making a difference. We'll send you a verification email.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-foreground">Name (optional)</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <User className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                          <Input
+                            {...field}
+                            value={field.value ?? ""}
+                            onChange={(event) =>
+                              field.onChange(
+                                event.target.value.length
+                                  ? event.target.value
+                                  : undefined
+                              )
+                            }
+                            placeholder="Your name"
+                            className="pl-10 bg-white/50 border-border/60 focus:border-[var(--bhamasha-primary-vibrant)] focus:ring-[var(--bhamasha-primary-soft)]"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-foreground">Email</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                          <Input
+                            {...field}
+                            type="email"
+                            autoComplete="email"
+                            placeholder="you@example.com"
+                            className="pl-10 bg-white/50 border-border/60 focus:border-[var(--bhamasha-primary-vibrant)] focus:ring-[var(--bhamasha-primary-soft)]"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-foreground">Account Type</FormLabel>
+                      <div className="relative">
+                        <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground z-10" />
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="pl-10 bg-white/50 border-border/60 focus:border-[var(--bhamasha-primary-vibrant)] focus:ring-[var(--bhamasha-primary-soft)]">
+                              <SelectValue placeholder="Select account type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="RESTAURANT">
+                              🍽️ Restaurant / Food Partner
+                            </SelectItem>
+                            <SelectItem value="CSR">
+                              🏢 CSR Partner
+                            </SelectItem>
+                            <SelectItem value="ADMIN">
+                              ⚙️ Administrator
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-foreground">Password</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                          <Input
+                            {...field}
+                            type="password"
+                            autoComplete="new-password"
+                            placeholder="••••••••"
+                            className="pl-10 bg-white/50 border-border/60 focus:border-[var(--bhamasha-primary-vibrant)] focus:ring-[var(--bhamasha-primary-soft)]"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <Button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white shadow-lg"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  Create account
+                </Button>
+              </form>
+            </Form>
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-4">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-xs uppercase tracking-widest text-muted-foreground">
+                  or
+                </span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-border bg-white hover:bg-[var(--bhamasha-primary-soft)] text-foreground"
+                onClick={handleGoogleSignUp}
+              >
+                <FcGoogle className="mr-2 h-5 w-5" />
+                Continue with Google
+              </Button>
+            </div>
+
+            {serverMessage && (
+              <p className="rounded-lg bg-[var(--bhamasha-primary-soft)] border border-[var(--bhamasha-primary-vibrant)]/20 px-4 py-3 text-sm text-[var(--bhamasha-primary-deep)]">
+                {serverMessage}
+              </p>
+            )}
+
+            {serverError && (
+              <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
+                {serverError}
+              </p>
+            )}
+
+            <p className="text-center text-sm text-muted-foreground">
+              Already have an account?{" "}
+              <Link
+                href="/signin"
+                className="font-semibold text-[var(--bhamasha-primary-vibrant)] hover:text-[var(--bhamasha-primary-deep)] hover:underline"
+              >
+                Sign in
+              </Link>
             </p>
-          )}
+          </CardContent>
+        </Card>
 
-          {serverError && (
-            <p className="rounded-md bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
-              {serverError}
-            </p>
-          )}
-
-          <p className="text-center text-sm text-slate-400">
-            Already have an account?{" "}
-            <Link
-              href="/signin"
-              className="font-medium text-white underline-offset-4 hover:underline"
-            >
-              Sign in
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+        <p className="text-center text-xs text-muted-foreground mt-6">
+          By creating an account, you agree to our Terms of Service and Privacy Policy
+        </p>
+      </motion.div>
     </div>
   );
 }

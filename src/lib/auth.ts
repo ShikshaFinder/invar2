@@ -91,6 +91,18 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
+    async redirect({ url, baseUrl }) {
+      // If the url is a relative path (starts with /), prefix with baseUrl
+      if (url.startsWith("/")) {
+        return `${baseUrl}${url}`;
+      }
+      // If url is the base url or same origin, allow redirect
+      if (url.startsWith(baseUrl)) {
+        return url;
+      }
+      // For OAuth callbacks, redirect to a special handler
+      return `${baseUrl}/api/auth/redirect`;
+    },
   },
   events: {
     // Restaurant creation moved to dedicated profile setup flow

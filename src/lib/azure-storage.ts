@@ -126,3 +126,33 @@ export async function deleteFromAzureBlob(blobUrl: string): Promise<void> {
 export function isAzureStorageConfigured(): boolean {
   return !!connectionString;
 }
+
+/**
+ * List all blobs from Azure Blob Storage (for gallery images)
+ * @returns Array of blob URLs and names
+ */
+export async function listBlobsFromAzure(): Promise<{ url: string; name: string; createdAt: Date }[]> {
+  try {
+    const container = await getContainerClient();
+    const blobs: { url: string; name: string; createdAt: Date }[] = [];
+    
+    for await (const blob of container.listBlobsFlat({ includeMetadata: true })) {
+      const blockBlobClient = container.getBlockBlobClient(blob.name);
+      blobs.push({
+        url: blockBlobClient.url,
+        name: blob.name,
+        createdAt: blob.properties.createdOn || new Date(),
+      });
+    }
+    
+    // Sort by creation date, newest first
+    blobs.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    
+    return blobs;
+  } catch (error) {
+    console.error("Error listing blobs from Azure Blob Storage:", error);
+    throw new Error(
+      `Failed to list blobs from Azure Blob Storage: ${error instanceof Error ? error.message : "Unknown error"}`
+    );
+  }
+}

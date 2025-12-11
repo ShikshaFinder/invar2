@@ -8,7 +8,6 @@ import { SectionHeader } from "@/components/sections/section-header";
 import { CTABand } from "@/components/sections/cta-band";
 import { ScrollReveal } from "@/components/animations/scroll-reveal";
 import { StaggerContainer } from "@/components/animations/stagger-container";
-import { CSRPartnershipForm } from "@/components/forms/csr-partnership-form";
 import { motion } from "framer-motion";
 import {
   Building2,
@@ -23,44 +22,43 @@ import {
 export default function CSRPage() {
   return (
     <>
-      {/* Hero Section */}
       <Section variant="primary" className="pt-8 md:pt-12">
         <ScrollReveal>
           <div className="max-w-4xl mx-auto text-center space-y-6">
             <motion.h1
               className="text-4xl md:text-5xl lg:text-6xl font-bold"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: "easeInOut" }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
             >
               Fulfill Your CSR Obligations with{" "}
               <motion.span
                 className="text-[var(--bhamasha-primary-vibrant)]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+                transition={{ duration: 0.45, delay: 0.15 }}
               >
                 Transparent Impact
               </motion.span>
             </motion.h1>
             <motion.p
               className="text-xl md:text-2xl text-muted-foreground"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1, ease: "easeInOut" }}
+              transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
             >
               Fulfill your CSR obligations under Companies Act 2013 Section 135 with transparent reporting, geo-tagged proof, video updates, and detailed utilization reports. Low admin overhead, maximum impact.
             </motion.p>
             <motion.div
               className="flex flex-col sm:flex-row gap-4 justify-center"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: "easeInOut" }}
+              transition={{ duration: 0.5, delay: 0.12, ease: "easeOut" }}
             >
-              <motion.div 
-                whileHover={{ scale: 1.02 }} 
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.99 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
               >
                 <Button
                   asChild
@@ -70,14 +68,14 @@ export default function CSRPage() {
                   <Link href="/contact">Get Started</Link>
                 </Button>
               </motion.div>
-              <motion.div 
-                whileHover={{ scale: 1.02 }} 
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.99 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
               >
-                <Button 
-                  asChild 
-                  size="lg" 
+                <Button
+                  asChild
+                  size="lg"
                   variant="outline"
                   className="border-[var(--bhamasha-primary-vibrant)] text-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-soft)] hover:border-[var(--bhamasha-primary-vibrant)] font-semibold"
                 >
@@ -89,7 +87,6 @@ export default function CSRPage() {
         </ScrollReveal>
       </Section>
 
-      {/* Benefits Section */}
       <Section variant="default" id="benefits">
         <ScrollReveal>
           <SectionHeader
@@ -140,14 +137,14 @@ export default function CSRPage() {
             return (
               <motion.div
                 key={benefit.title}
-                whileHover={{ scale: 1.02, y: -2 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
+                whileHover={{ scale: 1.01, y: -1 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
               >
                 <Card className="hover:shadow-lg transition-shadow h-full border-l-4 border-[var(--bhamasha-primary-vibrant)]">
                   <CardHeader>
                     <motion.div
-                      whileHover={{ rotate: 5 }}
-                      transition={{ duration: 0.4, ease: "easeInOut" }}
+                      whileHover={{ rotate: 2 }}
+                      transition={{ duration: 0.25 }}
                     >
                       <Icon className="h-8 w-8 text-[var(--bhamasha-primary-vibrant)] mb-2" />
                     </motion.div>
@@ -165,7 +162,6 @@ export default function CSRPage() {
         </StaggerContainer>
       </Section>
 
-      {/* Process Section */}
       <Section variant="muted" id="process">
         <ScrollReveal>
           <SectionHeader
@@ -203,13 +199,13 @@ export default function CSRPage() {
             <motion.div
               key={item.step}
               className="flex gap-6 items-start bg-card p-6 rounded-lg border border-border"
-              whileHover={{ scale: 1.02, x: 5 }}
-              transition={{ duration: 0.3, ease: "easeInOut" }}
+              whileHover={{ scale: 1.01, x: 2 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
             >
               <motion.div
                 className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--bhamasha-primary)] text-white flex items-center justify-center font-bold text-xl"
-                whileHover={{ rotate: 360 }}
-                transition={{ duration: 0.6, ease: "easeInOut" }}
+                whileHover={{ rotate: 180 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
               >
                 {item.step}
               </motion.div>
@@ -226,20 +222,31 @@ export default function CSRPage() {
         </StaggerContainer>
       </Section>
 
-      {/* CSR Partnership Form Section */}
-      <Section variant="default" id="csr-form">
+      <Section variant="default" id="csr-signin">
         <ScrollReveal>
           <SectionHeader
-            title="Start Your CSR Partnership"
-            description="Fill out the form below and our team will contact you within 24 hours to discuss your CSR goals and create a customized partnership plan."
+            title="CSR Partner Sign In"
+            description="Already a CSR partner? Sign in to access your dashboard, reports, utilization certificates, and impact metrics."
           />
         </ScrollReveal>
-        <div className="max-w-3xl mx-auto">
-          <CSRPartnershipForm />
+
+        <div className="flex justify-center mt-8">
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.99 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            <Button
+              asChild
+              size="lg"
+              className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white px-8 py-6 rounded-xl shadow-lg"
+            >
+              <Link href="/signup">Sign Up</Link>
+            </Button>
+          </motion.div>
         </div>
       </Section>
 
-      {/* CTA Section */}
       <Section variant="default">
         <ScrollReveal>
           <CTABand
@@ -254,10 +261,9 @@ export default function CSRPage() {
               href: "/about",
             }}
             variant="gradient-primary"
-        />
+          />
         </ScrollReveal>
       </Section>
     </>
   );
 }
-
