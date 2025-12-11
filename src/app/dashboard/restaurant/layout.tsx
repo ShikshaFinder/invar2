@@ -159,8 +159,8 @@ export default function RestaurantDashboardLayout({
               <div className="flex flex-col h-full">
                 <div
                   className={cn(
-                    "p-6 border-b border-border/40 transition-all duration-300 flex items-center",
-                    !open && "px-4 py-6 justify-center"
+                    "p-4 border-b border-border/40 transition-all duration-300 flex items-center",
+                    !open && "px-2 py-4 justify-center"
                   )}
                 >
                   <Link
@@ -194,8 +194,8 @@ export default function RestaurantDashboardLayout({
 
                 <nav
                   className={cn(
-                    "flex-1 p-4 space-y-2 overflow-y-auto overflow-x-hidden",
-                    !open && "px-0 py-4 flex flex-col items-center"
+                    "flex-1 p-4 space-y-1 overflow-y-auto overflow-x-hidden",
+                    !open && "px-2 py-4 flex flex-col items-center space-y-1"
                   )}
                 >
                   {navigationItems.map((item) => {
@@ -219,7 +219,7 @@ export default function RestaurantDashboardLayout({
                 <div
                   className={cn(
                     "p-4 border-t border-border/40 transition-all duration-300",
-                    !open && "px-0 flex items-center justify-center"
+                    !open && "px-2 flex items-center justify-center"
                   )}
                 >
                   <Link
@@ -311,39 +311,6 @@ export default function RestaurantDashboardLayout({
               </div>
 
               <div className="flex items-center gap-4">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="relative hover:bg-[var(--bhamasha-primary-soft)]"
-                    >
-                      <Bell className="size-5" />
-                      {notifications > 0 && (
-                        <Badge
-                          variant="destructive"
-                          className="absolute -top-1 -right-1 size-5 flex items-center justify-center p-0 text-xs"
-                        >
-                          {notifications}
-                        </Badge>
-                      )}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-80">
-                    <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <div className="p-4 text-sm text-muted-foreground">
-                      <p>Your food donation was picked up successfully!</p>
-                      <p className="text-xs mt-1">2 hours ago</p>
-                    </div>
-                    <DropdownMenuSeparator />
-                    <div className="p-4 text-sm text-muted-foreground">
-                      <p>New impact update: 50 people fed this week</p>
-                      <p className="text-xs mt-1">1 day ago</p>
-                    </div>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button

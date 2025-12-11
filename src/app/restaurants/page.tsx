@@ -274,18 +274,32 @@ export default function RestaurantsPage() {
         </StaggerContainer>
       </Section>
 
-      {/* Restaurant Onboarding Form Section */}
-      <Section variant="default" id="restaurant-form">
-        <ScrollReveal>
-          <SectionHeader
-            title="Register as a Food Partner"
-            description="Fill out the form below to signup. We'll contact you within 24 hours to customize a collection schedule that fits your operations."
-          />
-        </ScrollReveal>
-        <div className="max-w-3xl mx-auto">
-          <RestaurantOnboardingForm />
-        </div>
-      </Section>
+     {/* Restaurant Onboarding Form Section */}
+{/* Sign In Section */}
+<Section variant="default" id="restaurant-signin">
+  <ScrollReveal>
+    <SectionHeader
+      title="Restaurant Partner Sign In"
+      description="Already a food partner? Sign in to manage your pickups, update your business information, and track your impact."
+    />
+  </ScrollReveal>
+
+  <div className="flex justify-center mt-8">
+    <motion.div
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.97 }}
+      transition={{ duration: 0.3, ease: "easeInOut" }}
+    >
+      <Button
+        asChild
+        size="lg"
+        className="bg-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-deep)] text-white px-8 py-6 rounded-xl shadow-lg"
+      >
+        <Link href="/signup">Sign Up</Link>
+      </Button>
+    </motion.div>
+  </div>
+</Section>
 
       {/* CTA Section */}
       <Section variant="default">

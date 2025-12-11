@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,83 @@ import { TestimonialsSection } from "@/components/devComponents/testimonials-wit
 import { motion } from "framer-motion";
 import { ArrowRight, Users, Building2, Heart, TrendingUp, Package, Search, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+interface ImpactStatsData {
+  mealsDonated: number;
+  animalsFed: number;
+  partnerRestaurants: number;
+  csrPartners: number;
+}
+
+function ImpactStats() {
+  const [stats, setStats] = useState<ImpactStatsData>({
+    mealsDonated: 0,
+    animalsFed: 0,
+    partnerRestaurants: 0,
+    csrPartners: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch("/api/public/stats");
+        if (response.ok) {
+          const data = await response.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch impact stats:", error);
+        // Keep default values on error
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  const impactData = [
+    { number: stats.mealsDonated, suffix: "+", label: "Meals Donated" },
+    { number: stats.animalsFed, suffix: "+", label: "Animals Fed" },
+    { number: stats.partnerRestaurants, suffix: "+", label: "Partner Restaurants" },
+    { number: stats.csrPartners, suffix: "+", label: "CSR Partners" },
+  ];
+
+  return (
+    <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+      {impactData.map((stat) => (
+        <motion.div
+          key={stat.label}
+          whileHover={{ scale: 1.05, y: -5 }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+        >
+          <Card className="text-center h-full">
+            <CardHeader>
+              <CardTitle className="text-3xl md:text-4xl font-bold text-[var(--bhamasha-primary)]">
+                {loading ? (
+                  <span className="block h-10 w-24 mx-auto bg-muted animate-pulse rounded" />
+                ) : (
+                  <Counter
+                    value={stat.number}
+                    suffix={stat.suffix}
+                    className="block"
+                  />
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription className="text-base font-medium">
+                {stat.label}
+              </CardDescription>
+            </CardContent>
+          </Card>
+        </motion.div>
+      ))}
+    </StaggerContainer>
+  );
+}
+
 
 export default function Home() {
   return (
@@ -402,37 +480,7 @@ export default function Home() {
             tagline="Impact"
           />
         </ScrollReveal>
-        <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          {[
-            { number: 10000, suffix: "+", label: "Meals Donated" },
-            { number: 500, suffix: "+", label: "Animals Fed" },
-            { number: 50, suffix: "+", label: "Partner Restaurants" },
-            { number: 20, suffix: "+", label: "CSR Partners" },
-          ].map((stat) => (
-            <motion.div
-              key={stat.label}
-              whileHover={{ scale: 1.05, y: -5 }}
-              transition={{ duration: 0.3, ease: "easeInOut" }}
-            >
-              <Card className="text-center h-full">
-                <CardHeader>
-                  <CardTitle className="text-3xl md:text-4xl font-bold text-[var(--bhamasha-primary)]">
-                    <Counter
-                      value={stat.number}
-                      suffix={stat.suffix}
-                      className="block"
-                    />
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base font-medium">
-                    {stat.label}
-                  </CardDescription>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </StaggerContainer>
+        <ImpactStats />
       </Section>
 
       {/* Testimonials */}

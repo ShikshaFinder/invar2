@@ -7,7 +7,8 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
-import { Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Loader2, Heart, Mail, Lock } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
 import { Button } from "@/components/ui/button";
@@ -78,16 +79,32 @@ export default function SigninPage() {
         return;
       }
 
-      setServerMessage("Signed in successfully.");
+      setServerMessage("Signed in successfully. Redirecting...");
       form.reset({ email: values.email, password: "" });
-      router.push("/");
+      
+      // Fetch the session to get user role and redirect accordingly
+      const sessionRes = await fetch("/api/auth/session");
+      const session = await sessionRes.json();
+      
+      const role = session?.user?.role;
+      
+      if (role === "ADMIN") {
+        router.push("/dashboard/admin");
+      } else if (role === "CSR") {
+        router.push("/dashboard/csr");
+      } else if (role === "RESTAURANT") {
+        router.push("/dashboard/restaurant");
+      } else {
+        // Fallback to home if role is unknown
+        router.push("/");
+      }
     });
   };
 
   const handleGoogleSignIn = async () => {
     setServerMessage(null);
     setServerError(null);
-    await signIn("google", { callbackUrl: "/" });
+    await signIn("google", { callbackUrl: "/api/auth/redirect" });
   };
 
   const triggerForgotPassword = async () => {
@@ -151,134 +168,160 @@ export default function SigninPage() {
   const isPending = (action: PendingAction) => pendingAction === action;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,_#0f172a,_#020617)] px-4 py-12 text-white">
-      <Card className="w-full max-w-md border-slate-800/70 bg-slate-950/60 text-white backdrop-blur">
-        <CardHeader>
-          <CardTitle>Welcome back</CardTitle>
-          <CardDescription className="text-slate-400">
-            Enter your credentials to jump back into your workspace.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="email"
-                        autoComplete="email"
-                        placeholder="noreply@flavidairysolution.com"
-                        className="bg-slate-900/60"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="password"
-                        autoComplete="current-password"
-                        placeholder="••••••••"
-                        className="bg-slate-900/60"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={isPending("signin")}
-              >
-                {isPending("signin") && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                Sign in
-              </Button>
-            </form>
-          </Form>
-
-          <div className="space-y-3">
-            <div className="flex items-center gap-4">
-              <span className="h-px flex-1 bg-slate-800" />
-              <span className="text-xs uppercase tracking-widest text-slate-500">
-                or
-              </span>
-              <span className="h-px flex-1 bg-slate-800" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[var(--bhamasha-primary-soft)] via-white to-[var(--bhamasha-blue-soft)] px-4 py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="w-full max-w-md"
+      >
+        {/* Logo */}
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-flex items-center gap-2">
+            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] flex items-center justify-center">
+              <Heart className="size-6 text-white" />
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full border-slate-700 bg-transparent text-white hover:bg-slate-900"
-              onClick={handleGoogleSignIn}
-            >
-              <FcGoogle className="mr-2 h-5 w-5" />
-              Continue with Google
-            </Button>
-          </div>
+            <span className="text-2xl font-bold text-foreground">Bhamasha Trust</span>
+          </Link>
+        </div>
 
-          <div className="space-y-2 text-sm">
-            <button
-              type="button"
-              onClick={triggerForgotPassword}
-              className="text-slate-300 transition hover:text-white"
-              disabled={isPending("forgot")}
-            >
-              {isPending("forgot") ? "Sending reset link..." : "Forgot password?"}
-            </button>
-            <button
-              type="button"
-              onClick={triggerResendVerification}
-              className="text-slate-300 transition hover:text-white"
-              disabled={isPending("resend")}
-            >
-              {isPending("resend")
-                ? "Resending verification..."
-                : "Resend verification email"}
-            </button>
-          </div>
+        <Card className="border-border/40 bg-white/80 backdrop-blur-sm shadow-xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold text-foreground">Welcome back</CardTitle>
+            <CardDescription className="text-muted-foreground">
+              Sign in to your account to continue
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-foreground">Email</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                          <Input
+                            {...field}
+                            type="email"
+                            autoComplete="email"
+                            placeholder="you@example.com"
+                            className="pl-10 bg-white/50 border-border/60 focus:border-[var(--bhamasha-primary-vibrant)] focus:ring-[var(--bhamasha-primary-soft)]"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-          {serverMessage && (
-            <p className="rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
-              {serverMessage}
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-foreground">Password</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                          <Input
+                            {...field}
+                            type="password"
+                            autoComplete="current-password"
+                            placeholder="••••••••"
+                            className="pl-10 bg-white/50 border-border/60 focus:border-[var(--bhamasha-primary-vibrant)] focus:ring-[var(--bhamasha-primary-soft)]"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <Button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white shadow-lg"
+                  disabled={isPending("signin")}
+                >
+                  {isPending("signin") && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  Sign in
+                </Button>
+              </form>
+            </Form>
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-4">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-xs uppercase tracking-widest text-muted-foreground">
+                  or
+                </span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-border bg-white hover:bg-[var(--bhamasha-primary-soft)] text-foreground"
+                onClick={handleGoogleSignIn}
+              >
+                <FcGoogle className="mr-2 h-5 w-5" />
+                Continue with Google
+              </Button>
+            </div>
+
+            <div className="flex flex-col gap-2 text-sm text-center">
+              <button
+                type="button"
+                onClick={triggerForgotPassword}
+                className="text-[var(--bhamasha-primary-vibrant)] transition hover:text-[var(--bhamasha-primary-deep)] hover:underline"
+                disabled={isPending("forgot")}
+              >
+                {isPending("forgot") ? "Sending reset link..." : "Forgot password?"}
+              </button>
+              <button
+                type="button"
+                onClick={triggerResendVerification}
+                className="text-muted-foreground transition hover:text-foreground hover:underline"
+                disabled={isPending("resend")}
+              >
+                {isPending("resend")
+                  ? "Resending verification..."
+                  : "Resend verification email"}
+              </button>
+            </div>
+
+            {serverMessage && (
+              <p className="rounded-lg bg-[var(--bhamasha-primary-soft)] border border-[var(--bhamasha-primary-vibrant)]/20 px-4 py-3 text-sm text-[var(--bhamasha-primary-deep)]">
+                {serverMessage}
+              </p>
+            )}
+
+            {serverError && (
+              <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
+                {serverError}
+              </p>
+            )}
+
+            <p className="text-center text-sm text-muted-foreground">
+              Need an account?{" "}
+              <Link
+                href="/signup"
+                className="font-semibold text-[var(--bhamasha-primary-vibrant)] hover:text-[var(--bhamasha-primary-deep)] hover:underline"
+              >
+                Create one
+              </Link>
             </p>
-          )}
+          </CardContent>
+        </Card>
 
-          {serverError && (
-            <p className="rounded-md bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
-              {serverError}
-            </p>
-          )}
-
-          <p className="text-center text-sm text-slate-400">
-            Need an account?{" "}
-            <Link
-              href="/signup"
-              className="font-medium text-white underline-offset-4 hover:underline"
-            >
-              Create one
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+        <p className="text-center text-xs text-muted-foreground mt-6">
+          By signing in, you agree to our Terms of Service and Privacy Policy
+        </p>
+      </motion.div>
     </div>
   );
 }
-

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const navLinks = [
   { href: "/csr", label: "For CSR Teams" },
   { href: "/restaurants", label: "For Food Partners" },
+  { href: "/partners", label: "Our Partners" },
   { href: "/#impact", label: "Our Impact" },
   { href: "/about", label: "About Trust" },
   { href: "/contact", label: "Contact" },
@@ -85,7 +86,7 @@ export function Navbar() {
                 variant="outline"
                 className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] font-semibold"
               >
-                <Link href="/restaurants#restaurant-form">Food Partner Signup</Link>
+                <Link href="/signup">Food Partner Signup</Link>
               </Button>
             </motion.div>
             <motion.div
@@ -97,7 +98,7 @@ export function Navbar() {
                 asChild
                 className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white shadow-lg"
               >
-                <Link href="/csr#csr-form">CSR Signup</Link>
+                <Link href="/signup">CSR Signup</Link>
               </Button>
             </motion.div>
           </div>

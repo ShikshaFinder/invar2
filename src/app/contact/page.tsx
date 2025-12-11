@@ -38,19 +38,44 @@ export default function ContactPage() {
     setSubmitSuccess(false);
 
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to submit form");
+      // Validate required fields
+      if (!formData.name || !formData.email || !formData.messageType || !formData.message) {
+        throw new Error("Please fill in all required fields");
       }
+
+      // Format the message for WhatsApp
+      const messageTypeLabels: Record<string, string> = {
+        csr: "CSR Partnership Inquiry",
+        restaurant: "Restaurant/Food Business Partnership",
+        volunteer: "Volunteer Opportunity",
+        general: "General Inquiry",
+        other: "Other",
+      };
+
+      const whatsappMessage = `*New Contact Form Submission*
+
+📧 *Name:* ${formData.name}
+📝 *Email:* ${formData.email}
+🏢 *Organization:* ${formData.organization || "Not provided"}
+📋 *Inquiry Type:* ${messageTypeLabels[formData.messageType] || formData.messageType}
+
+💬 *Message:*
+${formData.message}
+
+---
+_Sent from Bhamasha Trust Website_`;
+
+      // Encode the message for URL
+      const encodedMessage = encodeURIComponent(whatsappMessage);
+      
+      // WhatsApp number (without + prefix, just country code and number)
+      const whatsappNumber = "918849698524";
+      
+      // Open WhatsApp with the pre-filled message
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+      
+      // Open in new tab
+      window.open(whatsappUrl, "_blank");
 
       setSubmitSuccess(true);
       setFormData({
@@ -245,12 +270,12 @@ export default function ContactPage() {
                   <div>
                     <p className="font-medium">WhatsApp</p>
                     <a 
-                      href="https://wa.me/917202033384" 
+                      href="https://wa.me/918849698524" 
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-sm text-muted-foreground hover:text-[var(--bhamasha-primary)] transition-colors block"
                     >
-                      +91 72020 33384
+                      +91 88496 98524
                     </a>
                   </div>
                 </div>
@@ -293,7 +318,7 @@ export default function ContactPage() {
                     className="w-full bg-green-600 hover:bg-green-700 text-white"
                   >
                     <a 
-                      href="https://wa.me/917202033384" 
+                      href="https://wa.me/918849698524" 
                       target="_blank"
                       rel="noopener noreferrer"
                     >
