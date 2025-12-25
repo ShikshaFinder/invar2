@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/sections/section-header";
 import { CTABand } from "@/components/sections/cta-band";
 import { ScrollReveal } from "@/components/animations/scroll-reveal";
 import { StaggerContainer } from "@/components/animations/stagger-container";
+import { CSRPartnershipForm } from "@/components/forms/csr-partnership-form";
 import { motion } from "framer-motion";
 import {
   Building2,
@@ -65,7 +66,9 @@ export default function CSRPage() {
                   size="lg"
                   className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white shadow-lg"
                 >
-                  <Link href="/contact">Get Started</Link>
+                  <Link href="/signup?role=CSR&next=/dashboard/csr/setup">
+                    Get Started
+                  </Link>
                 </Button>
               </motion.div>
               <motion.div
@@ -222,6 +225,18 @@ export default function CSRPage() {
         </StaggerContainer>
       </Section>
 
+      <Section variant="default" id="csr-form">
+        <ScrollReveal>
+          <SectionHeader
+            title="Share Your CSR Requirements"
+            description="Tell us about your organization so we can tailor the onboarding and reporting to your needs."
+          />
+        </ScrollReveal>
+        <div className="max-w-4xl mx-auto">
+          <CSRPartnershipForm />
+        </div>
+      </Section>
+
       <Section variant="default" id="csr-signin">
         <ScrollReveal>
           <SectionHeader
@@ -241,7 +256,9 @@ export default function CSRPage() {
               size="lg"
               className="bg-[var(--bhamasha-primary-vibrant)] hover:bg-[var(--bhamasha-primary-deep)] text-white px-8 py-6 rounded-xl shadow-lg"
             >
-              <Link href="/signup">Sign Up</Link>
+              <Link href="/signin?next=/dashboard/csr">
+                Sign In
+              </Link>
             </Button>
           </motion.div>
         </div>
@@ -253,8 +270,8 @@ export default function CSRPage() {
             title="Ready to Start Your CSR Partnership?"
             description="Join leading companies in creating meaningful social impact through food rescue and waste reduction."
             primaryAction={{
-              label: "Contact Us",
-              href: "/contact",
+              label: "Start CSR Signup",
+              href: "/signup?role=CSR&next=/dashboard/csr/setup",
             }}
             secondaryAction={{
               label: "Learn More",

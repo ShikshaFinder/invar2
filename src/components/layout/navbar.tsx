@@ -14,7 +14,7 @@ const navLinks = [
   { href: "/partners", label: "Our Partners" },
   { href: "/#impact", label: "Our Impact" },
   { href: "/about", label: "About Trust" },
-  { href: "/contact", label: "Contact" },
+  { href: "/signup?role=CSR&next=/dashboard/csr/setup", label: "Get Started" },
 ];
 
 export function Navbar() {
@@ -86,7 +86,9 @@ export function Navbar() {
                 variant="outline"
                 className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] font-semibold"
               >
-                <Link href="/signup">Food Partner Signup</Link>
+                <Link href="/signup?role=RESTAURANT&next=/dashboard/restaurant/setup">
+                  Food Partner Signup
+                </Link>
               </Button>
             </motion.div>
             <motion.div
@@ -98,7 +100,9 @@ export function Navbar() {
                 asChild
                 className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white shadow-lg"
               >
-                <Link href="/signup">CSR Signup</Link>
+                <Link href="/signup?role=CSR&next=/dashboard/csr/setup">
+                  CSR Signup
+                </Link>
               </Button>
             </motion.div>
           </div>
@@ -182,7 +186,10 @@ export function Navbar() {
                     variant="outline"
                     className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] font-semibold w-full"
                   >
-                    <Link href="/restaurants#restaurant-form" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Link
+                      href="/signup?role=RESTAURANT&next=/dashboard/restaurant/setup"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
                       Food Partner Signup
                     </Link>
                   </Button>
@@ -190,7 +197,10 @@ export function Navbar() {
                     asChild
                     className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white w-full shadow-lg"
                   >
-                    <Link href="/csr#csr-form" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Link
+                      href="/signup?role=CSR&next=/dashboard/csr/setup"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
                       CSR Signup
                     </Link>
                   </Button>

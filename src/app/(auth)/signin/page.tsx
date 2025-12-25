@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,6 +43,20 @@ export default function SigninPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const nextPath = useMemo(() => {
+    const raw = searchParams.get("next");
+    return raw && raw.startsWith("/") ? raw : "";
+  }, [searchParams]);
+
+  const isNextAllowedForRole = (role: string | undefined, path: string) => {
+    if (!path || !path.startsWith("/")) return false;
+    if (role === "CSR") return path.startsWith("/dashboard/csr");
+    if (role === "RESTAURANT") return path.startsWith("/dashboard/restaurant");
+    if (role === "ADMIN") return path.startsWith("/dashboard/admin");
+    return false;
+  };
 
   const form = useForm<SigninValues>({
     resolver: zodResolver(signinSchema),
@@ -87,17 +102,22 @@ export default function SigninPage() {
       const session = await sessionRes.json();
       
       const role = session?.user?.role;
-      
-      if (role === "ADMIN") {
-        router.push("/dashboard/admin");
-      } else if (role === "CSR") {
-        router.push("/dashboard/csr");
-      } else if (role === "RESTAURANT") {
-        router.push("/dashboard/restaurant");
-      } else {
-        // Fallback to home if role is unknown
-        router.push("/");
-      }
+
+      const roleDestination =
+        role === "ADMIN"
+          ? "/dashboard/admin"
+          : role === "CSR"
+          ? "/dashboard/csr"
+          : role === "RESTAURANT"
+          ? "/dashboard/restaurant"
+          : "/";
+
+      const destination =
+        isNextAllowedForRole(role, nextPath) && nextPath
+          ? nextPath
+          : roleDestination;
+
+      router.push(destination);
     });
   };
 

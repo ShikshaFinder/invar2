@@ -68,7 +68,9 @@ export default function RestaurantsPage() {
                     size="lg"
                     className="bg-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-deep)] text-white shadow-lg"
                   >
-                    <Link href="/contact">Join Our Network</Link>
+                    <Link href="/signup?role=RESTAURANT&next=/dashboard/restaurant/setup">
+                      Join Our Network
+                    </Link>
                   </Button>
                 </motion.div>
                 <motion.div
@@ -181,7 +183,7 @@ export default function RestaurantsPage() {
               step: "1",
               title: "Sign Up",
               description:
-                "Contact us to discuss your business type, location, and surplus food availability. We'll customize a collection schedule that works for you.",
+                "Sign up and share your business type, location, and surplus food availability. We'll customize a collection schedule that works for you.",
             },
             {
               step: "2",
@@ -226,6 +228,18 @@ export default function RestaurantsPage() {
             </motion.div>
           ))}
         </StaggerContainer>
+      </Section>
+
+      <Section variant="default" id="restaurant-form">
+        <ScrollReveal>
+          <SectionHeader
+            title="Share Your Details"
+            description="Fill out the onboarding form so we can tailor pickup schedules and impact reporting to your business."
+          />
+        </ScrollReveal>
+        <div className="max-w-4xl mx-auto">
+          <RestaurantOnboardingForm />
+        </div>
       </Section>
 
       {/* Business Types Section */}
@@ -273,33 +287,33 @@ export default function RestaurantsPage() {
           ))}
         </StaggerContainer>
       </Section>
+      {/* Sign In Section */}
+      <Section variant="default" id="restaurant-signin">
+        <ScrollReveal>
+          <SectionHeader
+            title="Restaurant Partner Sign In"
+            description="Already a food partner? Sign in to manage your pickups, update your business information, and track your impact."
+          />
+        </ScrollReveal>
 
-     {/* Restaurant Onboarding Form Section */}
-{/* Sign In Section */}
-<Section variant="default" id="restaurant-signin">
-  <ScrollReveal>
-    <SectionHeader
-      title="Restaurant Partner Sign In"
-      description="Already a food partner? Sign in to manage your pickups, update your business information, and track your impact."
-    />
-  </ScrollReveal>
-
-  <div className="flex justify-center mt-8">
-    <motion.div
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.97 }}
-      transition={{ duration: 0.3, ease: "easeInOut" }}
-    >
-      <Button
-        asChild
-        size="lg"
-        className="bg-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-deep)] text-white px-8 py-6 rounded-xl shadow-lg"
-      >
-        <Link href="/signup">Sign Up</Link>
-      </Button>
-    </motion.div>
-  </div>
-</Section>
+        <div className="flex justify-center mt-8">
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+          >
+            <Button
+              asChild
+              size="lg"
+              className="bg-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-deep)] text-white px-8 py-6 rounded-xl shadow-lg"
+            >
+              <Link href="/signin?next=/dashboard/restaurant">
+                Sign In
+              </Link>
+            </Button>
+          </motion.div>
+        </div>
+      </Section>
 
       {/* CTA Section */}
       <Section variant="default">
@@ -308,8 +322,8 @@ export default function RestaurantsPage() {
             title="Ready to Join Our Network?"
             description="Start making a difference today. Your surplus food can transform lives."
             primaryAction={{
-              label: "Contact Us",
-              href: "/contact",
+              label: "Start Food Partner Signup",
+              href: "/signup?role=RESTAURANT&next=/dashboard/restaurant/setup",
             }}
             secondaryAction={{
               label: "Learn More",

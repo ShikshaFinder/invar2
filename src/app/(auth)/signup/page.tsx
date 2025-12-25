@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -43,9 +44,7 @@ const signupSchema = z.object({
     .optional(),
   email: z.string().email("Please enter a valid email."),
   password: z.string().min(8, "Passwords must be at least 8 characters."),
-  role: z.enum(["RESTAURANT", "ADMIN", "CSR"], {
-    errorMap: () => ({ message: "Please select a role." }),
-  }),
+  role: z.enum(["RESTAURANT", "ADMIN", "CSR"] as const),
 });
 
 type SignupValues = z.infer<typeof signupSchema>;
@@ -54,6 +53,21 @@ export default function SignupPage() {
   const [serverMessage, setServerMessage] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const requestedRole = useMemo(() => {
+    const roleParam = searchParams.get("role");
+    if (roleParam === "CSR" || roleParam === "RESTAURANT" || roleParam === "ADMIN") {
+      return roleParam;
+    }
+    return "RESTAURANT";
+  }, [searchParams]);
+
+  const nextPath = useMemo(() => {
+    const raw = searchParams.get("next");
+    return raw && raw.startsWith("/") ? raw : "";
+  }, [searchParams]);
 
   const form = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
@@ -61,9 +75,13 @@ export default function SignupPage() {
       name: undefined,
       email: "",
       password: "",
-      role: "RESTAURANT",
+      role: requestedRole,
     },
   });
+
+  useEffect(() => {
+    form.setValue("role", requestedRole);
+  }, [form, requestedRole]);
 
   const onSubmit = async (values: SignupValues) => {
     setServerMessage(null);
@@ -91,8 +109,24 @@ export default function SignupPage() {
         name: undefined,
         email: "",
         password: "",
-        role: "RESTAURANT",
+        role: requestedRole,
       });
+
+      const destination =
+        nextPath ||
+        (values.role === "CSR"
+          ? "/dashboard/csr/setup"
+          : values.role === "RESTAURANT"
+          ? "/dashboard/restaurant/setup"
+          : "/dashboard/admin");
+
+      // Guide users straight into the right onboarding path after signup.
+      setTimeout(() => {
+        const url = destination
+          ? `/signin?next=${encodeURIComponent(destination)}`
+          : "/signin";
+        router.push(url);
+      }, 1200);
     } catch (error) {
       console.error(error);
       setServerError("Unexpected error. Please try again.");

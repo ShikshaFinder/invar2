@@ -252,8 +252,8 @@ export default function AboutPage() {
           title="Want to Learn More or Get Involved?"
           description="Whether you're interested in partnering, volunteering, or learning more about our work, we'd love to hear from you."
           primaryAction={{
-            label: "Contact Us",
-            href: "/contact",
+            label: "Start Signup",
+            href: "/signup?role=CSR&next=/dashboard/csr/setup",
           }}
           secondaryAction={{
             label: "View Our Impact",
