@@ -86,11 +86,9 @@ export default function ImpactFeedPage() {
         if (!json.success || !Array.isArray(json.donations)) {
           throw new Error("Invalid response format");
         }
-
         const donationsList = json.donations as DonationWithImpact[];
         setDonations(donationsList);
 
-        // Calculate stats
         const totalPeopleFed = donationsList.reduce(
           (sum, d) => sum + d.peopleCount,
           0
