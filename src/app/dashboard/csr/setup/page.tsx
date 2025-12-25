@@ -178,38 +178,6 @@ export default function CSRSetupPage() {
                   />
                 </div>
 
-                {/* CSR Budget Range */}
-                <div className="space-y-2">
-                  <Label htmlFor="csrBudgetRange">
-                    Annual CSR Budget Range
-                  </Label>
-                  <Select
-                    value={formData.csrBudgetRange}
-                    onValueChange={(value) =>
-                      setFormData({ ...formData, csrBudgetRange: value })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select budget range" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="10L-50L">
-                        ₹10 Lakhs - ₹50 Lakhs
-                      </SelectItem>
-                      <SelectItem value="50L-1Cr">
-                        ₹50 Lakhs - ₹1 Crore
-                      </SelectItem>
-                      <SelectItem value="1Cr-5Cr">
-                        ₹1 Crore - ₹5 Crores
-                      </SelectItem>
-                      <SelectItem value="5Cr-10Cr">
-                        ₹5 Crores - ₹10 Crores
-                      </SelectItem>
-                      <SelectItem value="10Cr+">₹10 Crores+</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
                 {/* Submit Button */}
                 <div className="pt-4">
                   <Button

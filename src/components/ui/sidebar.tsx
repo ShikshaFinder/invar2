@@ -74,7 +74,7 @@ export const Sidebar = ({
 export const SidebarBody = (props: React.ComponentProps<typeof motion.div>) => {
   return (
     <>
-      <DesktopSidebar {...props} />
+      <DesktopSidebar {...(props as any)} />
       <MobileSidebar {...(props as React.ComponentProps<"div">)} />
     </>
   );
@@ -84,8 +84,14 @@ export const DesktopSidebar = ({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof motion.div>) => {
+}: React.ComponentProps<typeof motion.div> & {
+  children?: React.ReactNode | ((args: { open: boolean }) => React.ReactNode);
+}) => {
   const { open, setOpen, animate } = useSidebar();
+  const renderedChildren =
+    typeof children === "function"
+      ? (children as (args: { open: boolean }) => React.ReactNode)({ open })
+      : children;
   return (
     <motion.div
       className={cn(
@@ -99,7 +105,7 @@ export const DesktopSidebar = ({
       onMouseLeave={() => setOpen(false)}
       {...props}
     >
-      {typeof children === "function" ? children({ open }) : children}
+      {renderedChildren}
     </motion.div>
   );
 };

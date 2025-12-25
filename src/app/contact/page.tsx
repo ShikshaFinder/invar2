@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -9,7 +9,7 @@ import { Loader2 } from "lucide-react";
  * The legacy contact page now routes visitors into the role-specific
  * signup/onboarding flow so they can share the right details immediately.
  */
-export default function ContactPage() {
+function ContactPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -62,5 +62,19 @@ export default function ContactPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-[var(--bhamasha-primary-vibrant)]" />
+        </div>
+      }
+    >
+      <ContactPageContent />
+    </Suspense>
   );
 }

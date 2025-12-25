@@ -140,103 +140,102 @@ export default function CSRDashboardLayout({
   const partnerName = session.user?.name || "CSR Partner";
   const partnerEmail = session.user?.email || "partner@example.com";
   const avatarLetter = partnerName.charAt(0).toUpperCase();
+  const renderDesktopSidebar = ({ open }: { open: boolean }) => (
+    <div className="flex flex-col h-full">
+      <div
+        className={cn(
+          "p-4 border-b border-border/40 transition-all duration-300 flex items-center",
+          !open && "px-2 py-4 justify-center"
+        )}
+      >
+        <Link
+          href="/dashboard/csr"
+          className={cn(
+            "flex items-center gap-3 overflow-hidden",
+            !open && "justify-center"
+          )}
+        >
+          <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] flex items-center justify-center flex-shrink-0">
+            <Heart className="size-6 text-white" />
+          </div>
+          <motion.div
+            initial={false}
+            animate={{
+              width: open ? "auto" : 0,
+              opacity: open ? 1 : 0,
+            }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="flex flex-col overflow-hidden whitespace-nowrap"
+          >
+            <span className="font-bold text-lg text-foreground">Bhamasha</span>
+            <span className="text-xs text-muted-foreground">
+              CSR Partner Portal
+            </span>
+          </motion.div>
+        </Link>
+      </div>
+
+      <nav
+        className={cn(
+          "flex-1 p-4 space-y-1 overflow-y-auto overflow-x-hidden",
+          !open && "px-2 py-4 flex flex-col items-center space-y-1"
+        )}
+      >
+        {navigationItems.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <SidebarLink
+              key={item.href}
+              link={item}
+              className={cn(
+                "rounded-lg transition-all duration-200",
+                !open && "!justify-center !px-3 w-fit",
+                isActive
+                  ? "bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] text-white shadow-md"
+                  : "text-muted-foreground hover:bg-[var(--bhamasha-primary-soft)] hover:text-foreground"
+              )}
+            />
+          );
+        })}
+      </nav>
+
+      <div
+        className={cn(
+          "p-4 border-t border-border/40 transition-all duration-300",
+          !open && "px-2 flex items-center justify-center"
+        )}
+      >
+        <Link
+          href="/"
+          className={cn(
+            "flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors overflow-hidden py-2",
+            !open && "!justify-center !px-3 w-fit"
+          )}
+          title={!open ? "Back to Home" : undefined}
+        >
+          <LogOut className="size-6 flex-shrink-0" />
+          <motion.span
+            initial={false}
+            animate={{
+              width: open ? "auto" : 0,
+              opacity: open ? 1 : 0,
+            }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="whitespace-nowrap overflow-hidden"
+          >
+            Back to Home
+          </motion.span>
+        </Link>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[var(--bhamasha-primary-soft)] via-white to-[var(--bhamasha-blue-soft)]">
       <SidebarProvider>
         <div className="flex h-screen w-full">
           <DesktopSidebar className="border-r border-border/40 bg-white/80 backdrop-blur-sm">
-            {({ open }: { open: boolean }) => (
-              <div className="flex flex-col h-full">
-                <div
-                  className={cn(
-                    "p-4 border-b border-border/40 transition-all duration-300 flex items-center",
-                    !open && "px-2 py-4 justify-center"
-                  )}
-                >
-                  <Link
-                    href="/dashboard/csr"
-                    className={cn(
-                      "flex items-center gap-3 overflow-hidden",
-                      !open && "justify-center"
-                    )}
-                  >
-                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] flex items-center justify-center flex-shrink-0">
-                      <Heart className="size-6 text-white" />
-                    </div>
-                    <motion.div
-                      initial={false}
-                      animate={{
-                        width: open ? "auto" : 0,
-                        opacity: open ? 1 : 0,
-                      }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                      className="flex flex-col overflow-hidden whitespace-nowrap"
-                    >
-                      <span className="font-bold text-lg text-foreground">
-                        Bhamasha
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        CSR Partner Portal
-                      </span>
-                    </motion.div>
-                  </Link>
-                </div>
-
-                <nav
-                  className={cn(
-                    "flex-1 p-4 space-y-1 overflow-y-auto overflow-x-hidden",
-                    !open && "px-2 py-4 flex flex-col items-center space-y-1"
-                  )}
-                >
-                  {navigationItems.map((item) => {
-                    const isActive = pathname === item.href;
-                    return (
-                      <SidebarLink
-                        key={item.href}
-                        link={item}
-                        className={cn(
-                          "rounded-lg transition-all duration-200",
-                          !open && "!justify-center !px-3 w-fit",
-                          isActive
-                            ? "bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] text-white shadow-md"
-                            : "text-muted-foreground hover:bg-[var(--bhamasha-primary-soft)] hover:text-foreground"
-                        )}
-                      />
-                    );
-                  })}
-                </nav>
-
-                <div
-                  className={cn(
-                    "p-4 border-t border-border/40 transition-all duration-300",
-                    !open && "px-2 flex items-center justify-center"
-                  )}
-                >
-                  <Link
-                    href="/"
-                    className={cn(
-                      "flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors overflow-hidden py-2",
-                      !open && "!justify-center !px-3 w-fit"
-                    )}
-                    title={!open ? "Back to Home" : undefined}
-                  >
-                    <LogOut className="size-6 flex-shrink-0" />
-                    <motion.span
-                      initial={false}
-                      animate={{
-                        width: open ? "auto" : 0,
-                        opacity: open ? 1 : 0,
-                      }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                      className="whitespace-nowrap overflow-hidden"
-                    >
-                      Back to Home
-                    </motion.span>
-                  </Link>
-                </div>
-              </div>
-            )}
+            {renderDesktopSidebar as unknown as React.ReactNode}
           </DesktopSidebar>
 
           <MobileSidebar>

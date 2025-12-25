@@ -156,9 +156,13 @@ export default function CSRContributionsPage() {
     const darkGray = [51, 51, 51];
     const lightGray = [128, 128, 128];
     const successColor = [34, 197, 94];
+    const [pR, pG, pB] = primaryColor;
+    const [dR, dG, dB] = darkGray;
+    const [lR, lG, lB] = lightGray;
+    const [sR, sG, sB] = successColor;
 
     // Header with orange background
-    doc.setFillColor(...primaryColor);
+    doc.setFillColor(pR, pG, pB);
     doc.rect(0, 0, pageWidth, 35, "F");
 
     // Logo/Brand name
@@ -174,7 +178,7 @@ export default function CSRContributionsPage() {
     // Receipt title
     doc.setFillColor(245, 245, 245);
     doc.rect(0, 35, pageWidth, 15, "F");
-    doc.setTextColor(...darkGray);
+    doc.setTextColor(dR, dG, dB);
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
     doc.text("PAYMENT RECEIPT", pageWidth / 2, 44, { align: "center" });
@@ -185,7 +189,7 @@ export default function CSRContributionsPage() {
     doc.roundedRect(20, 55, pageWidth - 40, 20, 3, 3, "FD");
 
     doc.setFontSize(10);
-    doc.setTextColor(...darkGray);
+    doc.setTextColor(dR, dG, dB);
     doc.setFont("helvetica", "bold");
     doc.text("Receipt No:", 25, 63);
     doc.setFont("helvetica", "normal");
@@ -209,7 +213,7 @@ export default function CSRContributionsPage() {
 
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
-    doc.setTextColor(...primaryColor);
+    doc.setTextColor(pR, pG, pB);
     doc.text("Transaction Details", 20, yPos);
 
     // Details box
@@ -228,16 +232,16 @@ export default function CSRContributionsPage() {
 
     doc.setFontSize(10);
     details.forEach((detail) => {
-      doc.setTextColor(...lightGray);
+      doc.setTextColor(lR, lG, lB);
       doc.setFont("helvetica", "normal");
       doc.text(detail.label, 25, yPos);
 
-      doc.setTextColor(...darkGray);
+      doc.setTextColor(dR, dG, dB);
       doc.setFont("helvetica", "bold");
 
       if (detail.label === "Status") {
         if (transaction.status === "completed") {
-          doc.setTextColor(...successColor);
+          doc.setTextColor(sR, sG, sB);
         }
       }
 
@@ -251,12 +255,12 @@ export default function CSRContributionsPage() {
     doc.roundedRect(20, yPos - 5, pageWidth - 40, 20, 3, 3, "F");
 
     doc.setFontSize(12);
-    doc.setTextColor(...darkGray);
+    doc.setTextColor(dR, dG, dB);
     doc.setFont("helvetica", "bold");
     doc.text("Amount Paid:", 25, yPos + 5);
 
     doc.setFontSize(18);
-    doc.setTextColor(...primaryColor);
+    doc.setTextColor(pR, pG, pB);
     doc.setFont("helvetica", "bold");
     doc.text(
       `₹${transaction.amount.toLocaleString("en-IN")}`,
@@ -268,12 +272,12 @@ export default function CSRContributionsPage() {
     // Footer section
     yPos = pageHeight - 60;
 
-    doc.setFillColor(...primaryColor);
+    doc.setFillColor(pR, pG, pB);
     doc.rect(0, yPos, pageWidth, 1, "F");
 
     yPos += 10;
     doc.setFontSize(11);
-    doc.setTextColor(...darkGray);
+    doc.setTextColor(dR, dG, dB);
     doc.setFont("helvetica", "bold");
     doc.text("Thank you for your contribution!", pageWidth / 2, yPos, {
       align: "center",
@@ -282,7 +286,7 @@ export default function CSRContributionsPage() {
     yPos += 8;
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
-    doc.setTextColor(...lightGray);
+    doc.setTextColor(lR, lG, lB);
     doc.text(
       "Your support helps feed communities across India.",
       pageWidth / 2,
@@ -311,7 +315,7 @@ export default function CSRContributionsPage() {
     );
 
     // Bottom border
-    doc.setFillColor(...primaryColor);
+    doc.setFillColor(pR, pG, pB);
     doc.rect(0, pageHeight - 5, pageWidth, 5, "F");
 
     // Save the PDF

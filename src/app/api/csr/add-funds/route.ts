@@ -11,13 +11,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const user = session.user;
+
     // Verify user has CSR role
-    if (session.user.role !== "CSR") {
+    if (!user || user.role !== "CSR") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Verify CSR partner ID exists
-    if (!session.user.csrPartnerId) {
+    if (!user.csrPartnerId) {
       return NextResponse.json(
         {
           error:
@@ -26,6 +28,8 @@ export async function POST(request: Request) {
         { status: 404 }
       );
     }
+
+    const csrPartnerId = user.csrPartnerId as string;
 
     const body = await request.json();
     const { amount, paymentMethod, transactionRef, description } = body;
@@ -53,13 +57,13 @@ export async function POST(request: Request) {
           paymentType: "deposit",
           status: "pending",
           paymentDate: new Date(),
-          csrPartnerId: session.user.csrPartnerId!,
+          csrPartnerId,
         },
       });
 
       // Update CSR partner totalSpent
       const updatedPartner = await tx.cSRPartner.update({
-        where: { id: session.user.csrPartnerId! },
+        where: { id: csrPartnerId },
         data: {
           totalSpent: {
             increment: parseFloat(amount),

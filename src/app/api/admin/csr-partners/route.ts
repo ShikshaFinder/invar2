@@ -55,9 +55,7 @@ export async function POST(request: NextRequest) {
       contactPersonName,
       contactEmail,
       contactPhone,
-      city,
-      csrBudgetRange,
-      contributionAmount,
+    city,
     } = body;
 
     if (
@@ -80,8 +78,6 @@ export async function POST(request: NextRequest) {
         contactEmail,
         contactPhone,
         city,
-        csrBudgetRange: csrBudgetRange || "Not specified",
-        contributionAmount: contributionAmount || 0,
         status: "active",
       },
     });
@@ -119,7 +115,6 @@ export async function PATCH(request: NextRequest) {
       contactPhone,
       city,
       status,
-      contributionAmount,
     } = body;
 
     if (!id) {
@@ -136,9 +131,6 @@ export async function PATCH(request: NextRequest) {
     if (contactPhone) updateData.contactPhone = contactPhone;
     if (city) updateData.city = city;
     if (status) updateData.status = status;
-    if (contributionAmount !== undefined)
-      updateData.contributionAmount = contributionAmount;
-
     const csrPartner = await prisma.cSRPartner.update({
       where: { id },
       data: updateData,

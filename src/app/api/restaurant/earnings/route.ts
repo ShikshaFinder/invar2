@@ -143,11 +143,11 @@ export async function GET(req: NextRequest) {
       foodDonations: foodDonations.map((donation) => ({
         id: donation.id,
         foodType: donation.foodType,
-        quantity: donation.quantity,
-        unit: donation.unit,
+        weightKg: donation.weightKg,
+        peopleCount: donation.peopleCount,
         status: donation.status,
         createdAt: donation.createdAt,
-        estimatedMeals: donation.quantity * 2, // Placeholder calculation
+        estimatedMeals: donation.peopleCount,
       })),
       monthlyTrend,
     });

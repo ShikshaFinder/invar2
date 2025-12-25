@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
@@ -38,7 +38,7 @@ const signinSchema = z.object({
 type SigninValues = z.infer<typeof signinSchema>;
 type PendingAction = "signin" | "forgot" | "resend" | null;
 
-export default function SigninPage() {
+function SigninPageContent() {
   const [serverMessage, setServerMessage] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
@@ -343,5 +343,19 @@ export default function SigninPage() {
         </p>
       </motion.div>
     </div>
+  );
+}
+
+export default function SigninPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <Loader2 className="size-6 animate-spin text-[var(--bhamasha-primary-vibrant)]" />
+        </div>
+      }
+    >
+      <SigninPageContent />
+    </Suspense>
   );
 }

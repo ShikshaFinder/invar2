@@ -123,25 +123,17 @@ export async function GET() {
     });
 
     const topRestaurantsData = topRestaurants
-      .map((restaurant) => ({
-        name: restaurant.name,
-        meals: restaurant.donations.reduce(
-          (sum, d) => sum + (d.mealsCount || 0),
+      .map((restaurant) => {
+        const totalMeals = restaurant.donations.reduce(
+          (sum, d) => sum + (d.peopleCount || 0),
           0
-        ),
-        impact:
-          restaurant.donations.reduce(
-            (sum, d) => sum + (d.mealsCount || 0),
-            0
-          ) > 10000
-            ? "High"
-            : restaurant.donations.reduce(
-                (sum, d) => sum + (d.mealsCount || 0),
-                0
-              ) > 5000
-            ? "Medium"
-            : "Low",
-      }))
+        );
+        return {
+          name: restaurant.name,
+          meals: totalMeals,
+          impact: totalMeals > 10000 ? "High" : totalMeals > 5000 ? "Medium" : "Low",
+        };
+      })
       .sort((a, b) => b.meals - a.meals)
       .slice(0, 5);
 
@@ -152,7 +144,7 @@ export async function GET() {
         donations: {
           where: { status: "completed" },
           select: {
-            mealsCount: true,
+            peopleCount: true,
           },
         },
       },
@@ -162,7 +154,7 @@ export async function GET() {
     regionalBreakdown.forEach((restaurant) => {
       const city = restaurant.city;
       const meals = restaurant.donations.reduce(
-        (sum, d) => sum + (d.mealsCount || 0),
+        (sum, d) => sum + (d.peopleCount || 0),
         0
       );
 

@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
       await prisma.cSRPartner.update({
         where: { id: csrPartnerId },
         data: {
-          contributionAmount: {
+          totalSpent: {
             increment: parseFloat(amount),
           },
         },
