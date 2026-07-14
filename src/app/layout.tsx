@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -20,45 +20,48 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const sourceSerif = Source_Serif_4({
+  variable: "--font-invar-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://bhamasha.org"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://invarpharma.com"
   ),
   title:
-    "Bhamasha Trust | CSR Food Donation Platform India | Surplus Food Rescue",
+    "Invar Pharmaceutical Pvt Ltd — Innovating Nutritional Support For Specialized Health",
   description:
-    "CSR food donation platform in India. Bhamasha Trust rescues surplus food from restaurants, dairies, bakeries, and hotels. We donate safe food to humans, feed animals, create compost, and help companies fulfill CSR obligations under Companies Act 2013 with transparent reporting.",
+    "Invar Pharmaceutical Pvt Ltd bridges the gap between clinical nutrition and everyday wellness. We develop high-quality, science-based nutraceutical solutions — specialized protein powders for Cardiac Care, Diabetic Management, and Pregnancy & Maternal Health.",
   keywords: [
-    "CSR food donation platform India",
-    "surplus food rescue",
-    "CSR implementation partner",
-    "NGO partner CSR Companies Act 2013",
-    "food waste to donation",
-    "restaurant food donation CSR partner",
-    "animal feeding food waste NGO",
-    "food rescue NGO Ahmedabad",
-    "CSR food waste management",
-    "surplus food redistribution India",
-    "food rescue",
-    "CSR",
-    "NGO",
-    "food waste",
-    "compost",
-    "social impact",
-    "Bhamasha Trust",
+    "Invar Pharmaceutical",
+    "nutraceutical company India",
+    "therapeutic nutrition",
+    "clinical nutrition",
+    "precision nutrition",
+    "specialized protein powder",
+    "cardiac care protein powder",
+    "diabetic protein powder",
+    "low glycemic index protein",
+    "pregnancy protein powder",
+    "maternal health nutrition",
+    "science-based nutritional products",
+    "medical nutrition India",
   ],
   openGraph: {
-    title: "Bhamasha Trust | CSR Food Donation Platform India",
+    title:
+      "Invar Pharmaceutical Pvt Ltd — Innovating Nutritional Support For Specialized Health",
     description:
-      "Turning surplus food into life. CSR food donation platform helping companies fulfill CSR obligations with transparent reporting.",
-    url: "https://bhamasha.org",
-    siteName: "Bhamasha Trust",
+      "High-quality nutraceutical solutions for patients with specific medical needs — specialized protein powders for Cardiac Care, Diabetic Management, and Pregnancy & Maternal Health.",
+    url: "https://invarpharma.com",
+    siteName: "Invar Pharmaceutical Pvt Ltd",
     images: [
       {
         url: "/images/hero-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Bhamasha Trust - Converting Surplus Food into Life",
+        alt: "Invar Pharmaceutical — Innovating Nutritional Support For Specialized Health",
       },
     ],
     locale: "en_IN",
@@ -66,9 +69,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bhamasha Trust | CSR Food Donation Platform India",
+    title:
+      "Invar Pharmaceutical Pvt Ltd — Innovating Nutritional Support For Specialized Health",
     description:
-      "Turning surplus food into life. CSR food donation platform with transparent reporting.",
+      "Science-based nutraceutical solutions: specialized protein powders for Cardiac Care, Diabetic Management, and Pregnancy & Maternal Health.",
     images: ["/images/hero-image.jpg"],
   },
 };
@@ -84,7 +88,7 @@ export default function RootLayout({
         <OrganizationSchema />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white`}
+        className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} antialiased bg-[#F7F4EC] text-[#22302B]`}
       >
         <AppProviders>
           <ThemeProvider

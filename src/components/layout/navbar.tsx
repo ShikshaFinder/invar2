@@ -2,19 +2,14 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { href: "/csr", label: "For CSR Teams" },
-  { href: "/restaurants", label: "For Food Partners" },
-  { href: "/partners", label: "Our Partners" },
-  { href: "/#impact", label: "Our Impact" },
-  { href: "/about", label: "About Trust" },
-  { href: "/signup?role=CSR&next=/dashboard/csr/setup", label: "Get Started" },
+  { href: "/#segments", label: "Products" },
+  { href: "/#science", label: "Our Approach" },
+  { href: "/about", label: "About" },
 ];
 
 export function Navbar() {
@@ -22,9 +17,7 @@ export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -32,180 +25,82 @@ export function Navbar() {
   return (
     <nav
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-        isScrolled
-          ? "bg-white/95 backdrop-blur-sm border-b border-border shadow-sm"
-          : "bg-white/80 backdrop-blur-sm"
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[#F7F4EC]/90 backdrop-blur-sm",
+        isScrolled && "border-b border-[#22302B]/10"
       )}
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex h-16 md:h-20 items-center justify-between">
-          {/* Logo */}
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+          <Link
+            href="/"
+            className="font-[family-name:var(--font-invar-serif)] text-2xl md:text-[1.7rem] tracking-tight text-[#22302B]"
           >
-            <Link
-              href="/"
-              className="flex items-center space-x-2 text-xl md:text-2xl font-bold text-[var(--bhamasha-primary-vibrant)] hover:text-[var(--bhamasha-primary-deep)] transition-colors"
-            >
-              <span>Bhamasha Trust</span>
-            </Link>
-          </motion.div>
+            invar
+            <span className="align-super text-[0.55em] text-[#6F8A68] ml-0.5">
+              pharma
+            </span>
+          </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-6 lg:gap-8">
+          <div className="hidden md:flex items-center gap-9">
             {navLinks.map((link) => (
-              <motion.div
+              <Link
                 key={link.href}
-                whileHover={{ y: -1 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
+                href={link.href}
+                className="text-[13px] uppercase tracking-[0.14em] text-[#22302B]/70 hover:text-[#22302B] transition-colors"
               >
-                <Link
-                  href={link.href}
-                  className="relative text-sm font-medium text-foreground/80 hover:text-foreground transition-colors group"
-                >
-                  {link.label}
-                  <motion.div
-                    className="absolute bottom-0 left-0 h-0.5 bg-[var(--bhamasha-primary-vibrant)]"
-                    initial={{ width: 0 }}
-                    whileHover={{ width: "100%" }}
-                    transition={{ duration: 0.4, ease: "easeInOut" }}
-                  />
-                </Link>
-              </motion.div>
+                {link.label}
+              </Link>
             ))}
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.3, ease: "easeInOut" }}
+            <Link
+              href="/contact"
+              className="rounded-full bg-[#CBDABF] px-6 py-2.5 text-[13px] font-medium uppercase tracking-[0.12em] text-[#22302B] transition-colors hover:bg-[#BCCFAD]"
             >
-              <Button
-                asChild
-                variant="outline"
-                className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] font-semibold"
-              >
-                <Link href="/signup?role=RESTAURANT&next=/dashboard/restaurant/setup">
-                  Food Partner Signup
-                </Link>
-              </Button>
-            </motion.div>
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.3, ease: "easeInOut" }}
-            >
-              <Button
-                asChild
-                className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white shadow-lg"
-              >
-                <Link href="/signup?role=CSR&next=/dashboard/csr/setup">
-                  CSR Signup
-                </Link>
-              </Button>
-            </motion.div>
+              Contact us
+            </Link>
           </div>
 
-          {/* Mobile Menu Button */}
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
-              <motion.div
-                whileTap={{ scale: 0.9 }}
+              <button
+                aria-label="Open menu"
+                className="rounded-full p-2 text-[#22302B] hover:bg-[#22302B]/5"
               >
-                <Button variant="ghost" size="icon">
-                  <AnimatePresence mode="wait">
-                    {isMobileMenuOpen ? (
-                      <motion.div
-                        key="close"
-                        initial={{ rotate: -45, opacity: 0 }}
-                        animate={{ rotate: 0, opacity: 1 }}
-                        exit={{ rotate: 45, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: "easeInOut" }}
-                      >
-                        <X className="h-6 w-6" />
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="menu"
-                        initial={{ rotate: 45, opacity: 0 }}
-                        animate={{ rotate: 0, opacity: 1 }}
-                        exit={{ rotate: -45, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: "easeInOut" }}
-                      >
-                        <Menu className="h-6 w-6" />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                  <span className="sr-only">Open menu</span>
-                </Button>
-              </motion.div>
+                <Menu className="h-6 w-6" />
+              </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-              <motion.div
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-                className="flex flex-col gap-6 mt-8"
-              >
+            <SheetContent
+              side="right"
+              className="w-[300px] bg-[#F7F4EC] border-[#22302B]/10"
+            >
+              <SheetTitle className="sr-only">Navigation</SheetTitle>
+              <div className="flex flex-col gap-8 mt-10 px-2">
                 <Link
                   href="/"
-                  className="text-2xl font-bold text-[var(--bhamasha-primary-vibrant)]"
+                  className="font-[family-name:var(--font-invar-serif)] text-3xl text-[#22302B]"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Bhamasha Trust
+                  invar
                 </Link>
-                <nav className="flex flex-col gap-4">
-                  {navLinks.map((link, index) => (
-                    <motion.div
+                <nav className="flex flex-col gap-5">
+                  {navLinks.map((link) => (
+                    <Link
                       key={link.href}
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.15, duration: 0.4, ease: "easeInOut" }}
+                      href={link.href}
+                      className="font-[family-name:var(--font-invar-serif)] text-xl text-[#22302B]/85 hover:text-[#22302B]"
+                      onClick={() => setIsMobileMenuOpen(false)}
                     >
-                      <Link
-                        href={link.href}
-                        className="text-lg font-medium text-foreground hover:text-[var(--bhamasha-primary-vibrant)] transition-colors"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                      >
-                        {link.label}
-                      </Link>
-                    </motion.div>
+                      {link.label}
+                    </Link>
                   ))}
                 </nav>
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.4, ease: "easeInOut" }}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="flex flex-col gap-3"
+                <Link
+                  href="/contact"
+                  className="rounded-full bg-[#CBDABF] px-6 py-3 text-center text-sm font-medium uppercase tracking-[0.12em] text-[#22302B]"
+                  onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="border-[var(--bhamasha-accent-vibrant)] text-[var(--bhamasha-accent-vibrant)] hover:bg-[var(--bhamasha-accent-soft)] font-semibold w-full"
-                  >
-                    <Link
-                      href="/signup?role=RESTAURANT&next=/dashboard/restaurant/setup"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      Food Partner Signup
-                    </Link>
-                  </Button>
-                  <Button
-                    asChild
-                    className="bg-gradient-to-r from-[var(--bhamasha-primary-vibrant)] to-[var(--bhamasha-blue)] hover:from-[var(--bhamasha-primary-deep)] hover:to-[var(--bhamasha-blue)] text-white w-full shadow-lg"
-                  >
-                    <Link
-                      href="/signup?role=CSR&next=/dashboard/csr/setup"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      CSR Signup
-                    </Link>
-                  </Button>
-                </motion.div>
-              </motion.div>
+                  Contact us
+                </Link>
+              </div>
             </SheetContent>
           </Sheet>
         </div>
@@ -213,4 +108,3 @@ export function Navbar() {
     </nav>
   );
 }
-

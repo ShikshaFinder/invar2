@@ -1,33 +1,38 @@
 export function OrganizationSchema() {
   const schema = {
     "@context": "https://schema.org",
-    "@type": "NGO",
-    "name": "Bhamasha Trust",
-    "url": "https://bhamasha.org",
-    "logo": "https://bhamasha.org/images/hero-image.jpg",
-    "description": "Bhamasha Trust rescues surplus food from restaurants, dairies, bakeries, and hotels. We donate safe food to humans, feed animals, create compost, and help companies fulfill CSR obligations with transparent reporting.",
+    "@type": "Organization",
+    "name": "Invar Pharmaceutical Pvt Ltd",
+    "url": "https://invarpharma.com",
+    "logo": "https://invarpharma.com/images/hero-image.jpg",
+    "slogan": "Innovating Nutritional Support For Specialized Health",
+    "description":
+      "Invar Pharmaceutical Pvt Ltd is dedicated to bridging the gap between clinical nutrition and everyday wellness. A forward-thinking pharmaceutical company specializing in high-quality nutraceutical solutions designed to support patients with specific medical needs — including specialized protein powders for Cardiac Care, Diabetic Management, and Pregnancy & Maternal Health.",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "403, 4th Floor, 'Samruddhi', Opp. Old High Court, B/H Navdeep Bldg., Navrangpura",
-      "addressLocality": "Ahmedabad",
-      "postalCode": "380014",
       "addressCountry": "IN"
     },
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+91-72020-33384",
-      "contactType": "Customer Service",
-      "email": "contact@bhamashatrust.org",
-      "availableLanguage": ["English", "Hindi", "Gujarati"]
-    },
-    "sameAs": [
-      "https://youtube.com/@bhamashatrust",
-      "https://linkedin.com/company/bhamashatrust",
-      "https://instagram.com/bhamashatrust"
+    "founder": [
+      {
+        "@type": "Person",
+        "name": "Dhaval Dalwadi",
+        "jobTitle": "Director"
+      },
+      {
+        "@type": "Person",
+        "name": "Mahendra Patel",
+        "jobTitle": "Director"
+      }
     ],
-    "foundingDate": "2020",
-    "legalName": "Bhamasha Trust",
-    "nonprofitType": "NGO"
+    "legalName": "Invar Pharmaceutical Pvt Ltd",
+    "knowsAbout": [
+      "Therapeutic nutrition",
+      "Clinical nutrition",
+      "Nutraceuticals",
+      "Cardiac care nutrition",
+      "Diabetic nutrition management",
+      "Pregnancy and maternal health nutrition"
+    ]
   };
 
   return (
@@ -37,5 +42,3 @@ export function OrganizationSchema() {
     />
   );
 }
-
-
