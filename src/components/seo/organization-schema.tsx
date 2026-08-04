@@ -3,8 +3,7 @@ export function OrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Invar Pharmaceutical Pvt Ltd",
-    "url": "https://invarpharma.com",
-    "logo": "https://invarpharma.com/images/hero-image.jpg",
+    "url": "https://invarpharmaceutical.com",
     "slogan": "Innovating Nutritional Support For Specialized Health",
     "description":
       "Invar Pharmaceutical Pvt Ltd is dedicated to bridging the gap between clinical nutrition and everyday wellness. A forward-thinking pharmaceutical company specializing in high-quality nutraceutical solutions designed to support patients with specific medical needs — including specialized protein powders for Cardiac Care, Diabetic Management, and Pregnancy & Maternal Health.",

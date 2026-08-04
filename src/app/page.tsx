@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -125,50 +126,55 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-[#F7F4EC] overflow-hidden">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-14 md:pt-24 pb-20 md:pb-28 grid md:grid-cols-[1.05fr_0.95fr] gap-14 md:gap-8 items-center">
-          <div className="max-w-xl">
+      <section className="overflow-hidden bg-[#fbfaf8]">
+        <div className="mx-auto grid min-h-[720px] w-full max-w-[1416px] items-center gap-14 px-6 py-20 sm:px-10 md:grid-cols-[1.08fr_0.92fr] md:gap-10 md:py-24 xl:px-0">
+          <div className="max-w-[780px]">
             <motion.p
-              className="text-[12px] uppercase tracking-[0.22em] text-[#6F8A68]"
+              className="text-[12px] uppercase tracking-[0.26em] text-[#405b67]"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: EASE }}
             >
-              Invar Pharmaceutical Pvt Ltd
+              Therapeutic nutrition, made in India
             </motion.p>
             <motion.h1
-              className="mt-5 font-[family-name:var(--font-invar-serif)] text-[2.6rem] leading-[1.08] tracking-tight text-[#22302B] sm:text-5xl md:text-[3.6rem]"
+              className="mt-6 max-w-[780px] font-[family-name:var(--font-invar-serif)] text-[3.2rem] leading-[1.02] tracking-[-0.035em] text-[#0c102c] sm:text-[4.2rem] md:text-[4.65rem]"
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.08, ease: EASE }}
             >
-              Innovating nutritional support for specialized health.
+              Innovating
+              <br />
+              nutritional support
+              <br />
+              for specialized health.
             </motion.h1>
             <motion.p
-              className="mt-6 max-w-md text-[15px] md:text-base leading-relaxed text-[#22302B]/70"
+              className="mt-8 max-w-[740px] text-[16px] leading-[1.55] text-[#0c102c]/80 md:text-[18px]"
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.16, ease: EASE }}
             >
-              We bridge the gap between clinical nutrition and everyday
-              wellness with high-quality nutraceutical solutions for patients
-              with specific medical needs.
+              Invar Pharmaceutical develops high-quality, science-based
+              nutritional products for people with specific medical
+              conditions: from cardiac care and diabetic management to
+              pregnancy and maternal health.
             </motion.p>
             <motion.div
-              className="mt-9 flex flex-wrap items-center gap-6"
+              className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4"
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.24, ease: EASE }}
             >
               <Link
                 href="/#segments"
-                className="rounded-full bg-[#CBDABF] px-8 py-3.5 text-[13px] font-medium uppercase tracking-[0.12em] text-[#22302B] transition-colors hover:bg-[#BCCFAD]"
+                className="rounded-full bg-[#cbdabf] px-8 py-4 text-[14px] font-medium text-[#0c102c] transition-colors hover:bg-[#b9ccaa]"
               >
-                Explore our products
+                Explore products
               </Link>
               <Link
                 href="/contact"
-                className="text-[13px] uppercase tracking-[0.14em] text-[#22302B]/70 underline underline-offset-4 decoration-[#22302B]/30 hover:text-[#22302B] transition-colors"
+                className="text-[14px] text-[#0c102c]/85 underline decoration-[#0c102c]/35 underline-offset-4 transition-colors hover:text-[#0c102c]"
               >
                 Talk to us
               </Link>
@@ -176,57 +182,52 @@ export default function Home() {
           </div>
 
           <motion.div
-            className="relative flex justify-center md:justify-end"
+            className="relative flex min-h-[360px] items-center justify-center md:min-h-[500px] md:justify-end"
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.1, delay: 0.2, ease: EASE }}
           >
             <div
               aria-hidden
-              className="absolute -top-8 right-2 md:right-10 h-64 w-64 md:h-80 md:w-80 rounded-full bg-[#E7EDE1]"
+              className="absolute right-[3%] top-[3%] aspect-square w-[86%] max-w-[510px] rounded-full bg-[#dce2d9]"
             />
-            <div
-              aria-hidden
-              className="absolute bottom-0 left-6 md:left-2 h-32 w-32 rounded-full bg-[#EDE8DC]"
-            />
-            <div className="relative flex items-end gap-5 pt-10 md:pr-8">
-              <Canister
-                segment="Cardiac Care"
-                note="Low sodium formulation"
-                lid="#D9B8A8"
-                className="translate-y-4 scale-[0.82] origin-bottom hidden sm:block"
-              />
-              <Canister
-                segment="Diabetic Management"
-                note="Low glycemic index"
-                lid="#A9BF9B"
-              />
+            <div className="relative z-10 w-[86%] max-w-[500px] -translate-x-[2%] translate-y-[-3%] sm:w-[76%] md:translate-x-[-1%]">
+              <div className="overflow-hidden shadow-[0_22px_40px_rgba(34,48,43,0.18)]">
+                <Image
+                  src="/images/invar-hero.png"
+                  alt="White supplement bottle and capsules arranged with botanical ingredients"
+                  width={1536}
+                  height={1024}
+                  priority
+                  className="aspect-[4/3] h-auto w-full object-cover"
+                  sizes="(max-width: 767px) 76vw, 38vw"
+                />
+              </div>
+              <p className="mt-6 text-right font-[family-name:var(--font-invar-serif)] text-lg italic text-[#405b67] md:mr-[-4%]">
+                formulated for real conditions
+              </p>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Segment strip */}
-      <section className="bg-[#EDE8DC]">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 py-7 md:py-8 flex flex-col md:flex-row items-center gap-4 md:gap-10">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#22302B]/55 shrink-0">
-            Formulated for
-          </p>
-          <div className="flex flex-wrap justify-center gap-x-10 gap-y-2">
-            {segments.map((s) => (
-              <span
-                key={s.title}
-                className="font-[family-name:var(--font-invar-serif)] text-lg md:text-xl text-[#22302B]"
-              >
-                {s.title}
-              </span>
-            ))}
-          </div>
+      <section className="border-y border-[#0c102c]/10 bg-[#f1f0ec]">
+        <div className="mx-auto flex max-w-[1416px] flex-wrap items-center justify-center gap-x-7 gap-y-2 px-6 py-6 sm:px-10 md:gap-x-10 md:py-7 xl:px-0">
+          {segments.map((s, index) => (
+            <span
+              key={s.title}
+              className="flex items-center gap-x-7 text-[12px] uppercase tracking-[0.2em] text-[#0c102c] md:gap-x-10 md:text-[13px]"
+            >
+              {index > 0 && <span aria-hidden>·</span>}
+              {s.title}
+            </span>
+          ))}
         </div>
       </section>
 
       {/* Narrative */}
-      <section className="bg-[#FCFBF7]">
+      <section id="ingredients" className="bg-[#FCFBF7]">
         <div className="mx-auto max-w-3xl px-5 sm:px-8 py-24 md:py-32 text-center">
           <Reveal>
             <h2 className="font-[family-name:var(--font-invar-serif)] text-3xl md:text-[2.6rem] leading-[1.15] tracking-tight text-[#22302B]">

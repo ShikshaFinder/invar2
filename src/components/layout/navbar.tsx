@@ -7,9 +7,10 @@ import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { href: "/#segments", label: "Products" },
-  { href: "/#science", label: "Our Approach" },
   { href: "/about", label: "About" },
+  { href: "/#segments", label: "Products" },
+  { href: "/#segments", label: "Focus Areas" },
+  { href: "/#ingredients", label: "Ingredients" },
 ];
 
 export function Navbar() {
@@ -25,35 +26,38 @@ export function Navbar() {
   return (
     <nav
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[#F7F4EC]/90 backdrop-blur-sm",
-        isScrolled && "border-b border-[#22302B]/10"
+        "fixed inset-x-0 top-0 z-50 border-b border-[#0c102c]/10 bg-[#fbfaf8] transition-shadow duration-300",
+        isScrolled && "shadow-[0_8px_24px_rgba(12,16,44,0.06)]"
       )}
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="flex h-16 md:h-20 items-center justify-between">
+      <div className="mx-auto max-w-[1416px] px-6 sm:px-10 xl:px-0">
+        <div className="flex h-[88px] items-center justify-between md:h-[110px]">
           <Link
             href="/"
-            className="font-[family-name:var(--font-invar-serif)] text-2xl md:text-[1.7rem] tracking-tight text-[#22302B]"
+            className="flex items-center gap-3 text-[#0c102c]"
           >
-            invar
-            <span className="align-super text-[0.55em] text-[#6F8A68] ml-0.5">
-              pharma
+            <span className="font-sans text-[1.35rem] font-semibold tracking-[-0.12em]">
+              INVAR
+            </span>
+            <span className="hidden h-6 w-px bg-[#0c102c]/20 sm:block" />
+            <span className="hidden max-w-[190px] text-[12px] leading-tight tracking-[0.01em] text-[#0c102c]/75 sm:block">
+              Invar Pharmaceutical Pvt Ltd
             </span>
           </Link>
 
           <div className="hidden md:flex items-center gap-9">
             {navLinks.map((link) => (
               <Link
-                key={link.href}
+                key={link.label}
                 href={link.href}
-                className="text-[13px] uppercase tracking-[0.14em] text-[#22302B]/70 hover:text-[#22302B] transition-colors"
+                className="text-[13px] uppercase tracking-[0.14em] text-[#0c102c]/75 transition-colors hover:text-[#0c102c]"
               >
                 {link.label}
               </Link>
             ))}
             <Link
               href="/contact"
-              className="rounded-full bg-[#CBDABF] px-6 py-2.5 text-[13px] font-medium uppercase tracking-[0.12em] text-[#22302B] transition-colors hover:bg-[#BCCFAD]"
+              className="rounded-full bg-[#cbdabf] px-6 py-3 text-[13px] font-medium text-[#0c102c] transition-colors hover:bg-[#b9ccaa]"
             >
               Contact us
             </Link>
@@ -63,20 +67,20 @@ export function Navbar() {
             <SheetTrigger asChild className="md:hidden">
               <button
                 aria-label="Open menu"
-                className="rounded-full p-2 text-[#22302B] hover:bg-[#22302B]/5"
+                className="rounded-full p-2 text-[#0c102c] hover:bg-[#0c102c]/5"
               >
                 <Menu className="h-6 w-6" />
               </button>
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-[300px] bg-[#F7F4EC] border-[#22302B]/10"
+              className="w-[300px] border-[#0c102c]/10 bg-[#fbfaf8]"
             >
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <div className="flex flex-col gap-8 mt-10 px-2">
                 <Link
                   href="/"
-                  className="font-[family-name:var(--font-invar-serif)] text-3xl text-[#22302B]"
+                  className="font-sans text-2xl font-semibold tracking-[-0.12em] text-[#0c102c]"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   invar
@@ -84,9 +88,9 @@ export function Navbar() {
                 <nav className="flex flex-col gap-5">
                   {navLinks.map((link) => (
                     <Link
-                      key={link.href}
+                      key={link.label}
                       href={link.href}
-                      className="font-[family-name:var(--font-invar-serif)] text-xl text-[#22302B]/85 hover:text-[#22302B]"
+                      className="font-[family-name:var(--font-invar-serif)] text-xl text-[#0c102c]/85 hover:text-[#0c102c]"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       {link.label}
@@ -95,7 +99,7 @@ export function Navbar() {
                 </nav>
                 <Link
                   href="/contact"
-                  className="rounded-full bg-[#CBDABF] px-6 py-3 text-center text-sm font-medium uppercase tracking-[0.12em] text-[#22302B]"
+                  className="rounded-full bg-[#cbdabf] px-6 py-3 text-center text-sm font-medium text-[#0c102c]"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Contact us

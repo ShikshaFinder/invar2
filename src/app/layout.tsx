@@ -28,7 +28,7 @@ const sourceSerif = Source_Serif_4({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://invarpharma.com"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://invarpharmaceutical.com"
   ),
   title:
     "Invar Pharmaceutical Pvt Ltd — Innovating Nutritional Support For Specialized Health",
@@ -54,11 +54,11 @@ export const metadata: Metadata = {
       "Invar Pharmaceutical Pvt Ltd — Innovating Nutritional Support For Specialized Health",
     description:
       "High-quality nutraceutical solutions for patients with specific medical needs — specialized protein powders for Cardiac Care, Diabetic Management, and Pregnancy & Maternal Health.",
-    url: "https://invarpharma.com",
+    url: "https://invarpharmaceutical.com",
     siteName: "Invar Pharmaceutical Pvt Ltd",
     images: [
       {
-        url: "/images/hero-image.jpg",
+        url: "/images/invar-hero.png",
         width: 1200,
         height: 630,
         alt: "Invar Pharmaceutical — Innovating Nutritional Support For Specialized Health",
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
       "Invar Pharmaceutical Pvt Ltd — Innovating Nutritional Support For Specialized Health",
     description:
       "Science-based nutraceutical solutions: specialized protein powders for Cardiac Care, Diabetic Management, and Pregnancy & Maternal Health.",
-    images: ["/images/hero-image.jpg"],
+    images: ["/images/invar-hero.png"],
   },
 };
 
@@ -98,7 +98,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <Navbar />
-            <main className="pt-16 md:pt-20">{children}</main>
+            <main className="pt-[88px] md:pt-[110px]">{children}</main>
             <Footer />
             <Toaster />
           </ThemeProvider>
